@@ -1,0 +1,67 @@
+"""Prometheus metrics registry for SmartDialer operational and AI observability."""
+from prometheus_client import Counter, Gauge, Histogram, CollectorRegistry, generate_latest, CONTENT_TYPE_LATEST
+
+# Use a dedicated registry so repeated create_app() calls in tests never duplicate collectors
+METRICS_REGISTRY = CollectorRegistry(auto_describe=True)
+
+DIALER_CYCLES_TOTAL = Counter(
+    "smartdialer_dialer_cycles_total",
+    "Total dialer cycles executed",
+    ["decision"],
+    registry=METRICS_REGISTRY,
+)
+
+CALLS_ALLOCATED_TOTAL = Counter(
+    "smartdialer_calls_allocated_total",
+    "Total calls atomically allocated to outbox",
+    ["campaign_id"],
+    registry=METRICS_REGISTRY,
+)
+
+OUTBOX_DISPATCH_TOTAL = Counter(
+    "smartdialer_outbox_dispatch_total",
+    "Total outbox dispatch attempts by final status",
+    ["status", "provider"],
+    registry=METRICS_REGISTRY,
+)
+
+OUTBOX_DISPATCH_LATENCY_SECONDS = Histogram(
+    "smartdialer_outbox_dispatch_latency_seconds",
+    "Outbox provider dispatch latency in seconds",
+    ["provider"],
+    buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0),
+    registry=METRICS_REGISTRY,
+)
+
+WEBHOOK_EVENTS_TOTAL = Counter(
+    "smartdialer_webhook_events_total",
+    "Total inbound provider webhooks processed",
+    ["provider", "outcome"],
+    registry=METRICS_REGISTRY,
+)
+
+RECOVERY_SWEEPS_TOTAL = Counter(
+    "smartdialer_recovery_sweeps_total",
+    "Total recovery daemon sweeps completed",
+    ["status"],
+    registry=METRICS_REGISTRY,
+)
+
+SCHEDULER_TICKS_TOTAL = Counter(
+    "smartdialer_scheduler_ticks_total",
+    "Total campaign scheduler cycle executions",
+    ["status"],
+    registry=METRICS_REGISTRY,
+)
+
+WORKER_UP = Gauge(
+    "smartdialer_worker_up",
+    "Whether a SmartDialer background worker loop is running (1=up, 0=down)",
+    ["worker"],
+    registry=METRICS_REGISTRY,
+)
+
+
+def render_metrics() -> tuple[bytes, str]:
+    """Serialize all SmartDialer Prometheus metrics."""
+    return generate_latest(METRICS_REGISTRY), CONTENT_TYPE_LATEST

@@ -1,0 +1,68 @@
+{
+  "scenario_name": "Scenario_A_LowAnswer_PREDICTIVE",
+  "duration_seconds": 300.0,
+  "simulated_duration_seconds": 299.99999999999994,
+  "seed": 42,
+  "is_safe": true,
+  "agent_utilization": 0.2211,
+  "utilization_breakdown": {
+    "total_connected_seconds": 1326.55,
+    "total_available_agent_seconds": 6000.0,
+    "state_seconds": {
+      "OFFLINE": 0.0,
+      "AVAILABLE": 3537.3,
+      "RESERVED": 0.0,
+      "DIALING": 1076.15,
+      "BRIDGING": 0.0,
+      "CONNECTED": 1326.55,
+      "WRAP_UP": 60.0,
+      "PAUSED": 0.0,
+      "AGENT_OCCUPANCY_UNKNOWN": 0.0
+    }
+  },
+  "call_metrics": {
+    "attempted": 77,
+    "submitted": 77,
+    "answered": 17,
+    "connected": 17,
+    "completed": 12,
+    "failed": 55,
+    "cancelled": 0,
+    "unresolved": 10,
+    "reconciled": 0
+  },
+  "pacing_metrics": {
+    "evaluations": 301,
+    "proposed_calls": 646,
+    "authorized_calls": 77,
+    "reduced_proposals": 0,
+    "rejected_proposals": 212,
+    "progressive_fallbacks": 13,
+    "actual_dispatches": 77
+  },
+  "provider_metrics": {
+    "avg_latency_ms": 500.0,
+    "p95_latency_ms": 500.0,
+    "failures": 0,
+    "timeouts": 0,
+    "circuit_trips": 0,
+    "circuit_transitions": 0,
+    "webhooks_delivered": 195,
+    "duplicate_webhooks": 0,
+    "out_of_order_webhooks": 0
+  },
+  "safety_invariants": {
+    "overdial_violations": 0,
+    "double_reservations": 0,
+    "unassigned_answers": 0,
+    "premature_releases": 0,
+    "duplicate_active_calls": 0,
+    "orphan_answered_calls": 0
+  },
+  "violations_detail": {
+    "instantaneous_count": 0,
+    "final_count": 0,
+    "instantaneous": [],
+    "final": []
+  }
+}

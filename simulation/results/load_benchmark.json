@@ -1,0 +1,74 @@
+{
+  "scale_100": {
+    "target_agents": 100,
+    "executed_agents": 100,
+    "num_borrowers": 1000,
+    "simulated_duration_seconds": 60.0,
+    "wall_clock_seconds": 10.122,
+    "total_events_processed": 168,
+    "event_throughput_events_per_sec": 16.6,
+    "peak_memory_mb": 3.99,
+    "database_transactions_count": 93,
+    "allocation_latency_ms": {
+      "mean": 38.738,
+      "p95": 53.34
+    },
+    "pacing_evaluation_latency_ms": {
+      "mean": 31.772,
+      "p95": 84.629
+    },
+    "recovery_processing_time_ms": {
+      "mean": 52.279
+    },
+    "status": "COMPLETED",
+    "bottleneck_analysis": "Database lock contention during atomic allocation CAS updates. Authoritative state aggregation over large agent table."
+  },
+  "scale_1000": {
+    "target_agents": 1000,
+    "executed_agents": 1000,
+    "num_borrowers": 10000,
+    "simulated_duration_seconds": 30.0,
+    "wall_clock_seconds": 13.826,
+    "total_events_processed": 98,
+    "event_throughput_events_per_sec": 7.09,
+    "peak_memory_mb": 41.75,
+    "database_transactions_count": 54,
+    "allocation_latency_ms": {
+      "mean": 42.069,
+      "p95": 61.804
+    },
+    "pacing_evaluation_latency_ms": {
+      "mean": 51.684,
+      "p95": 121.049
+    },
+    "recovery_processing_time_ms": {
+      "mean": 55.503
+    },
+    "status": "COMPLETED",
+    "bottleneck_analysis": "Database lock contention during atomic allocation CAS updates. Authoritative state aggregation over large agent table."
+  },
+  "scale_10000": {
+    "target_agents": 10000,
+    "executed_agents": 10000,
+    "num_borrowers": 20000,
+    "simulated_duration_seconds": 10.0,
+    "wall_clock_seconds": 33.709,
+    "total_events_processed": 25,
+    "event_throughput_events_per_sec": 0.74,
+    "peak_memory_mb": 88.22,
+    "database_transactions_count": 22,
+    "allocation_latency_ms": {
+      "mean": 46.321,
+      "p95": 56.806
+    },
+    "pacing_evaluation_latency_ms": {
+      "mean": 175.821,
+      "p95": 391.653
+    },
+    "recovery_processing_time_ms": {
+      "mean": 69.663
+    },
+    "status": "COMPLETED",
+    "bottleneck_analysis": "Database lock contention during atomic allocation CAS updates. Authoritative state aggregation over large agent table."
+  }
+}

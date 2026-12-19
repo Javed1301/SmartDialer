@@ -1,0 +1,149 @@
+{
+  "progressive": {
+    "scenario_name": "Scenario_B_MedAnswer_PROGRESSIVE",
+    "duration_seconds": 300.0,
+    "simulated_duration_seconds": 299.99999999999994,
+    "seed": 42,
+    "is_safe": true,
+    "agent_utilization": 0.6312,
+    "utilization_breakdown": {
+      "total_connected_seconds": 3787.06,
+      "total_available_agent_seconds": 6000.0,
+      "state_seconds": {
+        "OFFLINE": 0.0,
+        "AVAILABLE": 50.47,
+        "RESERVED": 0.0,
+        "DIALING": 1872.47,
+        "BRIDGING": 0.0,
+        "CONNECTED": 3787.06,
+        "WRAP_UP": 290.0,
+        "PAUSED": 0.0,
+        "AGENT_OCCUPANCY_UNKNOWN": 0.0
+      }
+    },
+    "call_metrics": {
+      "attempted": 132,
+      "submitted": 132,
+      "answered": 74,
+      "connected": 74,
+      "completed": 58,
+      "failed": 54,
+      "cancelled": 0,
+      "unresolved": 20,
+      "reconciled": 0
+    },
+    "pacing_metrics": {
+      "evaluations": 301,
+      "proposed_calls": 132,
+      "authorized_calls": 132,
+      "reduced_proposals": 0,
+      "rejected_proposals": 0,
+      "progressive_fallbacks": 0,
+      "actual_dispatches": 132
+    },
+    "provider_metrics": {
+      "avg_latency_ms": 500.0,
+      "p95_latency_ms": 500.0,
+      "failures": 0,
+      "timeouts": 0,
+      "circuit_trips": 0,
+      "circuit_transitions": 0,
+      "webhooks_delivered": 466,
+      "duplicate_webhooks": 0,
+      "out_of_order_webhooks": 0
+    },
+    "safety_invariants": {
+      "overdial_violations": 0,
+      "double_reservations": 0,
+      "unassigned_answers": 0,
+      "premature_releases": 0,
+      "duplicate_active_calls": 0,
+      "orphan_answered_calls": 0
+    },
+    "violations_detail": {
+      "instantaneous_count": 0,
+      "final_count": 0,
+      "instantaneous": [],
+      "final": []
+    }
+  },
+  "predictive": {
+    "scenario_name": "Scenario_B_MedAnswer_PREDICTIVE",
+    "duration_seconds": 300.0,
+    "simulated_duration_seconds": 300.00000000000006,
+    "seed": 42,
+    "is_safe": true,
+    "agent_utilization": 0.2468,
+    "utilization_breakdown": {
+      "total_connected_seconds": 1480.67,
+      "total_available_agent_seconds": 6000.0,
+      "state_seconds": {
+        "OFFLINE": 0.0,
+        "AVAILABLE": 3637.23,
+        "RESERVED": 0.0,
+        "DIALING": 766.17,
+        "BRIDGING": 0.0,
+        "CONNECTED": 1480.67,
+        "WRAP_UP": 115.94,
+        "PAUSED": 0.0,
+        "AGENT_OCCUPANCY_UNKNOWN": 0.0
+      }
+    },
+    "call_metrics": {
+      "attempted": 52,
+      "submitted": 52,
+      "answered": 29,
+      "connected": 29,
+      "completed": 24,
+      "failed": 23,
+      "cancelled": 0,
+      "unresolved": 5,
+      "reconciled": 0
+    },
+    "pacing_metrics": {
+      "evaluations": 301,
+      "proposed_calls": 798,
+      "authorized_calls": 52,
+      "reduced_proposals": 0,
+      "rejected_proposals": 221,
+      "progressive_fallbacks": 8,
+      "actual_dispatches": 52
+    },
+    "provider_metrics": {
+      "avg_latency_ms": 500.0,
+      "p95_latency_ms": 500.0,
+      "failures": 0,
+      "timeouts": 0,
+      "circuit_trips": 0,
+      "circuit_transitions": 0,
+      "webhooks_delivered": 186,
+      "duplicate_webhooks": 0,
+      "out_of_order_webhooks": 0
+    },
+    "safety_invariants": {
+      "overdial_violations": 0,
+      "double_reservations": 0,
+      "unassigned_answers": 0,
+      "premature_releases": 0,
+      "duplicate_active_calls": 0,
+      "orphan_answered_calls": 0
+    },
+    "violations_detail": {
+      "instantaneous_count": 0,
+      "final_count": 0,
+      "instantaneous": [],
+      "final": []
+    }
+  },
+  "comparison": {
+    "utilization_delta": -0.3844,
+    "calls_attempted_ratio": 0.39,
+    "connected_calls_delta": -45,
+    "completed_calls_delta": -34,
+    "unassigned_answers_progressive": 0,
+    "unassigned_answers_predictive": 0,
+    "safety_rejections_predictive": 221,
+    "overdial_violations_progressive": 0,
+    "overdial_violations_predictive": 0
+  }
+}
