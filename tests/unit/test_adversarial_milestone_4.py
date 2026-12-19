@@ -1,16 +1,13 @@
 """Adversarial and Edge-Case Tests for Milestone 4 (Pacing & Safety Controller)."""
 import concurrent.futures
-from datetime import datetime, timezone, timedelta
-import math
-import pytest
+from datetime import datetime, timedelta, timezone
 
 from smartdialer.application.pacing.engine import PredictivePacingEngine
-from smartdialer.application.pacing.models import PacingTelemetry, PacingCalculationBreakdown, PacingProposal
+from smartdialer.application.pacing.models import PacingCalculationBreakdown, PacingProposal, PacingTelemetry
 from smartdialer.application.safety.controller import SafetyController
 from smartdialer.application.safety.models import AuthoritativeCampaignState
 from smartdialer.application.safety.recovery import SafetyRecoveryTracker
 from smartdialer.domain.enums import SafetyDecisionType
-
 
 # ==============================================================================
 # Area 1: Turnover Formula Correctness & Boundary Edge Cases
@@ -139,7 +136,7 @@ def test_concurrent_baseline_reads_and_updates_are_thread_safe():
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         counts = [5, 10, 8, 20, 15, 12, 25, 18]
-        results = list(executor.map(worker, counts))
+        list(executor.map(worker, counts))
 
     # Final baseline must be the max observed (25)
     final_b = controller.get_or_initialize_baseline(campaign_id, 10)

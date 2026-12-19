@@ -1,7 +1,6 @@
 """Tests comparing Progressive vs Predictive dialing modes under identical workloads."""
 import pytest
 
-from smartdialer.domain.enums import DialingMode
 from smartdialer.simulation.scenario_runner import ScenarioRunner
 from smartdialer.simulation.scenarios import create_scenario_b_config
 

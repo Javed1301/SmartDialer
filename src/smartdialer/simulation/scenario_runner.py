@@ -1,7 +1,5 @@
 """Scenario Runner coordinating execution of Scenarios A, B, C, D and mode comparisons."""
-import asyncio
-from datetime import datetime
-from typing import Dict, Any, Tuple, Optional
+from typing import Any, Dict
 
 from smartdialer.domain.enums import DialingMode
 from smartdialer.simulation.configuration import SimulationConfig

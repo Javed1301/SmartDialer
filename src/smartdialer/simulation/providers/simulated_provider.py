@@ -1,27 +1,26 @@
 """Simulated Telecom Provider conforming to ITelecomProvider with deterministic event scheduling."""
-from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
 import random
-from typing import Optional, Dict, Any, Union, Set, Callable, Tuple
 import uuid
+from datetime import datetime, timedelta
+from typing import Any, Callable, Dict, Optional, Union
 
-from smartdialer.domain.enums import CancellationOutcome
 from smartdialer.infrastructure.providers.base import (
-    ITelecomProvider,
-    InitiateCallRequest,
-    InitiateCallResponse,
-    CancelCallRequest,
-    CancelCallResponse,
     CallStatusRequest,
     CallStatusResponse,
-    ProviderSubmissionOutcome,
-    ProviderCancellationOutcome,
+    CancelCallRequest,
+    CancelCallResponse,
+    InitiateCallRequest,
+    InitiateCallResponse,
+    ITelecomProvider,
     ProviderCallStatus,
+    ProviderCancellationOutcome,
+    ProviderSubmissionOutcome,
 )
 from smartdialer.simulation.clock import SimulatedClock
 from smartdialer.simulation.event_queue import SimulationEventQueue
-from smartdialer.simulation.models import EventType, EventPriority, SimulationEvent
+from smartdialer.simulation.models import EventPriority, EventType
 
 
 class SimulatedTelecomProvider(ITelecomProvider):

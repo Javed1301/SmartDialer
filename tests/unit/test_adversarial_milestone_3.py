@@ -10,47 +10,38 @@ Covers:
 7. Database connection pool checkout verification during provider latency.
 """
 import asyncio
-from datetime import datetime, timezone, timedelta
-import json
+from datetime import datetime, timezone
+
 import pytest
-from sqlalchemy import select, func, update, text
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation import CallAllocator
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
     CallStatus,
-    OutboxStatus,
     CancellationOutcome,
-    ACTIVE_CALL_STATUSES,
+    OutboxStatus,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.domain.services.atomic_claim import AtomicBridgeClaimService
-from smartdialer.application.allocation import CallAllocator
 from smartdialer.infrastructure.providers.base import (
-    ITelecomProvider,
     InitiateCallRequest,
     InitiateCallResponse,
-    CancelCallRequest,
-    CancelCallResponse,
-    ProviderSubmissionOutcome,
     ProviderCancellationOutcome,
-    ProviderCallStatus,
+    ProviderSubmissionOutcome,
 )
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.mock_provider_b import MockProviderB
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.circuit_breaker import (
-    ProviderCircuitBreaker,
     CircuitState,
-    CircuitBreakerRegistry,
+    ProviderCircuitBreaker,
 )
 from smartdialer.infrastructure.workers.outbox_dispatcher import (
     OutboxDispatcherService,
-    ClaimedOutboxEvent,
-    DispatchResult,
 )
-
 
 # ==============================================================================
 # Area 1: Provider-Success / Dispatcher-Crash Scenario & Idempotency Scope
@@ -392,7 +383,7 @@ async def test_definitive_rejection_vs_unknown_outcome_classification(
     reg_rej = TelecomProviderRegistry()
     reg_rej.register(rej_provider, set_as_default=True)
 
-    alloc_rej = await allocator.allocate(campaign_id=sample_campaign.id)
+    await allocator.allocate(campaign_id=sample_campaign.id)
     disp_rej = OutboxDispatcherService(session_factory=session_factory, provider_registry=reg_rej)
     res_rej = await disp_rej.process_batch(batch_size=1)
     assert res_rej[0].status == "FAILED"
@@ -542,7 +533,7 @@ async def test_database_connection_pool_checked_out_zero_during_carrier_latency(
     the dispatcher holds ZERO checked-out database sessions or connections.
     """
     allocator = CallAllocator(session_factory=session_factory)
-    alloc_res = await allocator.allocate(campaign_id=sample_campaign.id)
+    await allocator.allocate(campaign_id=sample_campaign.id)
 
     probe_passed = False
 

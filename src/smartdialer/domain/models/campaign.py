@@ -1,6 +1,6 @@
-from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
-from sqlalchemy import String, Integer, Float, DateTime
+
+from sqlalchemy import Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from smartdialer.domain.enums import CampaignStatus, DialingMode

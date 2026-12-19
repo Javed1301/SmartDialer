@@ -1,5 +1,6 @@
 """Deterministic explainability generator for safety authorization decisions."""
 from typing import Any, Dict, Union
+
 from smartdialer.application.safety.models import SafetyDecisionResult
 from smartdialer.domain.models.safety_decision import SafetyDecisionRecord
 

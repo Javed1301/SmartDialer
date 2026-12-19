@@ -1,6 +1,4 @@
 """Unit tests demonstrating the non-bypassability of the Safety Controller authorization boundary."""
-import pytest
-from datetime import datetime, timezone, timedelta
 
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.pacing.models import PacingTelemetry

@@ -1,14 +1,13 @@
 """Concurrency tests for parallel webhook ingestion and concurrent recovery workers."""
 import asyncio
-from datetime import datetime, timezone, timedelta
-import pytest
-import pytest_asyncio
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime, timezone
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, ProviderEventStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
+import pytest
+from sqlalchemy import select
+
 from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
+from smartdialer.domain.enums import CallStatus, ProviderEventStatus
+from smartdialer.domain.models import Borrower, CallRecord, Campaign, ProviderEventRecord
 from smartdialer.infrastructure.providers.base import ProviderCallStatus
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
@@ -18,7 +17,7 @@ from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
 @pytest.mark.asyncio
 async def test_twenty_concurrent_webhook_deliveries_for_same_event(session_factory):
     """Verify that 20 parallel async tasks attempting to insert the exact same event produce 1 success and 19 duplicate outcomes."""
-    now = datetime.now(timezone.utc)
+    datetime.now(timezone.utc)
     async with session_factory() as session:
         campaign = Campaign(name="Conc_Camp_1", status="ACTIVE", dialing_mode="PROGRESSIVE")
         session.add(campaign)

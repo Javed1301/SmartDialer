@@ -1,12 +1,13 @@
 """Unit tests for CallAllocator atomic reservations, CAS, and zero-orphan rollback."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation import CallAllocator
 from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, CampaignStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
-from smartdialer.application.allocation import CallAllocator, AllocationResult
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 
 
 @pytest.mark.asyncio

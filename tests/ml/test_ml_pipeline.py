@@ -1,8 +1,6 @@
 """Tests for synthetic dataset determinism, training, calibration, and artifact loading."""
 import json
 
-import pytest
-
 from smartdialer.ml import AnswerProbabilityPredictor, CallAttemptFeatures
 from smartdialer.ml.dataset import generate_synthetic_call_dataset
 from smartdialer.ml.trainer import train_and_evaluate

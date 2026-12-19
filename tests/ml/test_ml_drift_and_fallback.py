@@ -2,12 +2,10 @@
 from datetime import datetime, timezone
 
 import pytest
-from sqlalchemy import select
 
 from smartdialer.domain.enums import CampaignStatus, DialingMode
 from smartdialer.domain.models import Campaign, MLPredictionRecord
 from smartdialer.ml import AnswerProbabilityPredictor, CallAttemptFeatures, DriftMonitor
-from smartdialer.ml.feedback import record_call_outcome
 
 
 def _sample_features() -> CallAttemptFeatures:

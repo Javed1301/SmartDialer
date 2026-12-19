@@ -1,12 +1,9 @@
 """Simulated Circuit Breaker hooked to discrete-event SimulatedClock."""
-from collections import deque
-import threading
-from typing import Optional, Dict, Any
 
 from smartdialer.infrastructure.recovery.circuit_breaker import (
-    ProviderCircuitBreaker,
     CircuitBreakerRegistry,
     CircuitState,
+    ProviderCircuitBreaker,
 )
 from smartdialer.simulation.clock import SimulatedClock
 

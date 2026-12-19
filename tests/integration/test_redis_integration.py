@@ -1,7 +1,7 @@
 """Live Redis 7 integration tests (skipped cleanly only when REDIS_TEST_URL is not running)."""
-from datetime import datetime, timedelta, timezone
 import os
 import uuid
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import pytest_asyncio

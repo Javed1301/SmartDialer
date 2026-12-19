@@ -1,6 +1,5 @@
 """Automated 18-scenario golden evaluation suite for the LangGraph investigator."""
 import pytest
-import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
 from smartdialer.agentic.guardrails import sanitize_untrusted_text, validate_and_enforce_guardrails
@@ -9,17 +8,10 @@ from smartdialer.agentic.llm_client import AgentLLMClient, build_deterministic_r
 from smartdialer.agentic.service import AgenticInvestigationService
 from smartdialer.api.app import create_app
 from smartdialer.api.dependencies import AppContainer, set_container
-from smartdialer.application.supervision.alerts.alert_sink import DatabaseAlertSink
-from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
-from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService
 from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import UserRole, create_access_token
 from smartdialer.domain.enums import AgentStatus, CampaignStatus, DialingMode
 from smartdialer.domain.models import Agent, Campaign
-from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
-from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
-from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry
-from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 from tests.evals.golden_scenarios import RISK_ORDER, get_golden_scenarios
 
 

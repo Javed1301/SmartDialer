@@ -1,17 +1,17 @@
 """Supervisory agentic architecture package."""
 from smartdialer.application.supervision.base import ISupervisoryAgent
 from smartdialer.application.supervision.models import (
-    SupervisoryStatus,
+    ConsolidatedSupervisoryReport,
     Finding,
     Recommendation,
     SupervisoryResult,
-    ConsolidatedSupervisoryReport,
+    SupervisoryStatus,
 )
+from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
 from smartdialer.application.supervision.telemetry import (
     ReadOnlyTelemetryService,
     TelemetrySnapshot,
 )
-from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
 
 __all__ = [
     "ISupervisoryAgent",

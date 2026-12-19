@@ -1,25 +1,25 @@
 """PostgreSQL 16 integration tests for Milestone 6 supervisory persistence and telemetry."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import os
+from datetime import datetime, timezone
+
 import pytest
 import pytest_asyncio
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from smartdialer.domain.models import Base, Campaign, Agent, Borrower, CallRecord, SafetyDecisionRecord
-from smartdialer.domain.models.supervision import SupervisoryAlertRecord
+from smartdialer.application.supervision.alerts.alert_sink import DatabaseAlertSink
 from smartdialer.application.supervision.alerts.models import (
-    AnomalyAlert,
-    AnomalyType,
     AlertSeverity,
     AlertStatus,
+    AnomalyAlert,
+    AnomalyType,
 )
-from smartdialer.application.supervision.alerts.alert_sink import DatabaseAlertSink
-from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService
 from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
-from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
+from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService
+from smartdialer.domain.models import Agent, Base, Borrower, CallRecord, Campaign, SafetyDecisionRecord
+from smartdialer.domain.models.supervision import SupervisoryAlertRecord
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
+from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry
 
 POSTGRES_TEST_URL = os.getenv("POSTGRES_TEST_URL")

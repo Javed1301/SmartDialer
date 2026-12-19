@@ -1,10 +1,10 @@
 """Workers package."""
+from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 from smartdialer.infrastructure.workers.outbox_dispatcher import (
-    OutboxDispatcherService,
     ClaimedOutboxEvent,
     DispatchResult,
+    OutboxDispatcherService,
 )
-from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 
 __all__ = [
     "OutboxDispatcherService",

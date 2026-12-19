@@ -3,8 +3,10 @@ from typing import AsyncGenerator, Optional
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from smartdialer.agentic.service import AgenticInvestigationService
 from smartdialer.application.allocation.allocator import CallAllocator
 from smartdialer.application.allocation.lease import ReservationLeaseService
+from smartdialer.application.approvals import ApprovalQueueService
 from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.safety.controller import SafetyController
@@ -30,8 +32,6 @@ from smartdialer.infrastructure.redis import (
 from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
-from smartdialer.agentic.service import AgenticInvestigationService
-from smartdialer.application.approvals import ApprovalQueueService
 
 
 class AppContainer:

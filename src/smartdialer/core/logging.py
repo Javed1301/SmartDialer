@@ -1,10 +1,10 @@
 """Structured logging with correlation ID propagation and PII scrubbing."""
-from contextvars import ContextVar
-from datetime import datetime, timezone
 import json
 import logging
 import re
 import sys
+from contextvars import ContextVar
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="-")

@@ -1,12 +1,12 @@
 """Unit tests for ProviderCircuitBreaker and CircuitBreakerRegistry."""
 import asyncio
-import time
+
 import pytest
 
 from smartdialer.infrastructure.recovery.circuit_breaker import (
-    ProviderCircuitBreaker,
-    CircuitState,
     CircuitBreakerRegistry,
+    CircuitState,
+    ProviderCircuitBreaker,
 )
 
 

@@ -1,5 +1,5 @@
 """Simulated clock for deterministic discrete-event simulation."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 

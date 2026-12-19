@@ -1,8 +1,7 @@
 """Real LangGraph StateGraph implementing bounded autonomous investigation & risk routing."""
-import json
 import logging
-from typing import Any, Dict, List, Literal, Optional
 import uuid
+from typing import Any, Dict, List, Literal, Optional
 
 from langgraph.graph import END, START, StateGraph
 

@@ -1,16 +1,16 @@
 """CampaignSupervisorAgent monitoring overall campaign operational health."""
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
-import uuid
 
+from smartdialer.application.supervision.alerts.models import AlertSeverity
 from smartdialer.application.supervision.base import ISupervisoryAgent
 from smartdialer.application.supervision.models import (
-    SupervisoryResult,
-    SupervisoryStatus,
     Finding,
     Recommendation,
+    SupervisoryResult,
+    SupervisoryStatus,
 )
-from smartdialer.application.supervision.alerts.models import AlertSeverity
 from smartdialer.application.supervision.telemetry import TelemetrySnapshot
 
 

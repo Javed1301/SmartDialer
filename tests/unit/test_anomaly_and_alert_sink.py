@@ -1,34 +1,33 @@
 """Unit tests for the AnomalyDetector and AlertSink implementations."""
-from datetime import datetime, timezone, timedelta
-import pytest
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from datetime import datetime, timezone
 
-from smartdialer.domain.models import Base, Campaign
-from smartdialer.application.supervision.alerts.models import (
-    AnomalyType,
-    AlertSeverity,
-    AlertStatus,
-    AnomalyAlert,
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from smartdialer.application.supervision.alerts.alert_sink import (
+    DatabaseAlertSink,
+    InMemoryAlertSink,
 )
 from smartdialer.application.supervision.alerts.anomaly_detector import (
     AnomalyDetector,
-    AnomalyThresholds,
 )
-from smartdialer.application.supervision.alerts.alert_sink import (
-    InMemoryAlertSink,
-    DatabaseAlertSink,
+from smartdialer.application.supervision.alerts.models import (
+    AlertSeverity,
+    AnomalyAlert,
+    AnomalyType,
 )
 from smartdialer.application.supervision.telemetry import (
-    TelemetrySnapshot,
-    CampaignTelemetrySnapshot,
     AgentTelemetrySnapshot,
     CallTelemetrySnapshot,
-    PacingTelemetrySnapshot,
-    SafetyTelemetrySnapshot,
-    ProviderStatsSnapshot,
+    CampaignTelemetrySnapshot,
     EventProcessingTelemetrySnapshot,
+    PacingTelemetrySnapshot,
+    ProviderStatsSnapshot,
     ReconciliationTelemetrySnapshot,
+    SafetyTelemetrySnapshot,
+    TelemetrySnapshot,
 )
+from smartdialer.domain.models import Base
 
 
 @pytest.fixture

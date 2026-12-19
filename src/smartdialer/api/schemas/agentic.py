@@ -1,6 +1,6 @@
 """Pydantic schemas for LangGraph agentic investigation endpoints."""
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict
 

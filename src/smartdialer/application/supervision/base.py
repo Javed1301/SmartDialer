@@ -1,6 +1,6 @@
 """Base supervisory agent abstraction and invariant boundaries."""
-from abc import ABC, abstractmethod
 import logging
+from abc import ABC, abstractmethod
 
 from smartdialer.application.supervision.models import SupervisoryResult
 from smartdialer.application.supervision.telemetry import TelemetrySnapshot

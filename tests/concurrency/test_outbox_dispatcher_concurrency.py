@@ -1,13 +1,14 @@
 """Concurrency tests for OutboxDispatcherService atomic claiming and mutual exclusion."""
 import asyncio
 from datetime import datetime, timezone
+
 import pytest
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, OutboxStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
 from smartdialer.application.allocation import CallAllocator
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, OutboxStatus
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
@@ -51,7 +52,7 @@ async def test_two_dispatchers_cannot_claim_same_event_simultaneously(
     total_claimed = len(claimed_1) + len(claimed_2)
     assert total_claimed == 1  # Strictly 1 winner
 
-    winner_worker = claimed_1[0] if claimed_1 else claimed_2[0]
+    claimed_1[0] if claimed_1 else claimed_2[0]
     async with session_factory() as session:
         event = await session.get(OutboxEvent, alloc_res.outbox_event_id)
         assert event.status == OutboxStatus.PROCESSING.value

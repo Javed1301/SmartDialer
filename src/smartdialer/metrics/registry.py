@@ -1,5 +1,12 @@
 """Prometheus metrics registry for SmartDialer operational and AI observability."""
-from prometheus_client import Counter, Gauge, Histogram, CollectorRegistry, generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    generate_latest,
+)
 
 # Use a dedicated registry so repeated create_app() calls in tests never duplicate collectors
 METRICS_REGISTRY = CollectorRegistry(auto_describe=True)

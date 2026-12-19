@@ -1,16 +1,23 @@
 """Concurrency test suite verifying atomic call allocation under multi-threaded and multi-task contention."""
 import asyncio
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-import threading
 from typing import List
+
 import pytest
-from sqlalchemy import select, func, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, CampaignStatus, ACTIVE_CALL_STATUSES
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
-from smartdialer.application.allocation import CallAllocator, AllocationResult
+from smartdialer.application.allocation import AllocationResult, CallAllocator
+from smartdialer.domain.enums import (
+    ACTIVE_CALL_STATUSES,
+    AgentStatus,
+    BorrowerStatus,
+    CallStatus,
+    CampaignStatus,
+)
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 
 
 @pytest.mark.asyncio
@@ -502,7 +509,7 @@ async def test_concurrent_campaign_pause_race(
     pause_task = asyncio.create_task(pause_worker())
     barrier.set()
 
-    results = await asyncio.gather(*alloc_tasks)
+    await asyncio.gather(*alloc_tasks)
     await pause_task
 
     # Now verify: any subsequent allocation MUST fail with CAMPAIGN_NOT_ACTIVE

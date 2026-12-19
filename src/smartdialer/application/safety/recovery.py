@@ -1,8 +1,7 @@
 """Recovery tracker enforcing 15 consecutive 1-Hz healthy samples before restoring predictive dialing."""
-from datetime import datetime, timezone
 import threading
 import time
-from typing import Dict, Tuple, Optional
+from typing import Dict, Optional, Tuple
 
 
 class SafetyRecoveryTracker:

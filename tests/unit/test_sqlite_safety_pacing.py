@@ -1,15 +1,22 @@
 """Unit tests verifying SQLite WAL persistence of Pacing and Safety Decision Records."""
+from datetime import datetime, timedelta, timezone
+
 import pytest
-from datetime import datetime, timezone, timedelta
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from smartdialer.domain.models import Base, Agent, Borrower, Campaign, CallRecord, SafetyDecisionRecord, PacingDecisionRecord
-from smartdialer.domain.enums import AgentStatus, CallStatus, CampaignStatus, DialingMode, SafetyDecisionType
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.pacing.models import PacingTelemetry
 from smartdialer.application.safety.controller import SafetyController
+from smartdialer.domain.enums import AgentStatus, CampaignStatus, DialingMode
+from smartdialer.domain.models import (
+    Agent,
+    Base,
+    Campaign,
+    PacingDecisionRecord,
+    SafetyDecisionRecord,
+)
 
 
 @pytest.mark.asyncio

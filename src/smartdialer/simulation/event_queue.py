@@ -1,9 +1,9 @@
 """Deterministic priority queue for simulation discrete events."""
-from datetime import datetime
 import heapq
-from typing import Optional, List, Dict, Any
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
-from smartdialer.simulation.models import SimulationEvent, EventType, EventPriority
+from smartdialer.simulation.models import EventPriority, EventType, SimulationEvent
 
 
 class SimulationEventQueue:

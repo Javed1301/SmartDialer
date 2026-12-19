@@ -1,5 +1,6 @@
 """Unit tests for the five Bounded Supervisory Agents."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from smartdialer.application.supervision.agents import (
@@ -10,17 +11,16 @@ from smartdialer.application.supervision.agents import (
     SafetyAuditAgent,
 )
 from smartdialer.application.supervision.models import SupervisoryStatus
-from smartdialer.application.supervision.alerts.models import AlertSeverity
 from smartdialer.application.supervision.telemetry import (
-    TelemetrySnapshot,
-    CampaignTelemetrySnapshot,
     AgentTelemetrySnapshot,
     CallTelemetrySnapshot,
-    PacingTelemetrySnapshot,
-    SafetyTelemetrySnapshot,
-    ProviderStatsSnapshot,
+    CampaignTelemetrySnapshot,
     EventProcessingTelemetrySnapshot,
+    PacingTelemetrySnapshot,
+    ProviderStatsSnapshot,
     ReconciliationTelemetrySnapshot,
+    SafetyTelemetrySnapshot,
+    TelemetrySnapshot,
     UnresolvedCaseSnapshot,
 )
 

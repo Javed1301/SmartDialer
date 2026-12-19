@@ -1,5 +1,4 @@
 """Strictly read-only operational tools exposed to the LangGraph investigator."""
-import json
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select

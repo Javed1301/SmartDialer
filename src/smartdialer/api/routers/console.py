@@ -2,10 +2,10 @@
 import json
 import logging
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 
 from smartdialer.api.dependencies import get_redis_cache
 from smartdialer.infrastructure.redis import RedisCache

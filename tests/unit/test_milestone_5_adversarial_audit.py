@@ -9,17 +9,20 @@ Covers the six mission-critical audit areas:
 5. API state-transition safety (occupancy protection, quarantine lockdown)
 6. Pending event processing, poisoned event quarantine, and crash recovery
 """
-from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
 import json
+from datetime import datetime, timedelta, timezone
+
 import pytest
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
-from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 
 from smartdialer.api.app import create_app
+from smartdialer.application.events.provider_event_processor import (
+    ProviderEventProcessor,
+)
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
@@ -27,12 +30,7 @@ from smartdialer.domain.enums import (
     CampaignStatus,
     ProviderEventStatus,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
-from smartdialer.domain.state_machines.call_fsm import CallStateMachine
-from smartdialer.application.events.provider_event_processor import (
-    ProviderEventProcessor,
-    EventProcessingResult,
-)
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, ProviderEventRecord
 from smartdialer.infrastructure.providers.base import (
     CallStatusResponse,
     ProviderCallStatus,
@@ -104,7 +102,7 @@ async def audit_env(session_factory):
         recovery_lease_seconds=5.0,
     )
 
-    from smartdialer.api.dependencies import set_container, AppContainer
+    from smartdialer.api.dependencies import AppContainer, set_container
     container = AppContainer()
     container.session_factory = session_factory
     container.provider_registry = registry
@@ -523,7 +521,7 @@ async def test_area3_01_fallback_identity_determinism_and_precision_invariance(s
     """
     1 & 2. Fallback identity is deterministic and invariant to timestamp representation.
     """
-    processor: ProviderEventProcessor = audit_env["processor"]
+    audit_env["processor"]
 
     ts1 = datetime.fromtimestamp(1700000000.0, tz=timezone.utc)
     ts2 = datetime.fromtimestamp(1700000000.456, tz=timezone.utc)
@@ -580,7 +578,7 @@ async def test_area4_exact_six_step_recovery_fencing_race(session_factory, audit
     Result: Worker A MUST be rejected by database-level fencing token (stale_fencing_discards increments).
     """
     registry: TelecomProviderRegistry = audit_env["registry"]
-    mock_a: MockProviderA = audit_env["mock_a"]
+    audit_env["mock_a"]
     now = datetime.now(timezone.utc)
 
     # Prepare call in UNCERTAIN status

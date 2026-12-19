@@ -1,18 +1,17 @@
 """Unit tests for the deterministic explainability generators."""
-import pytest
-from smartdialer.application.pacing.models import PacingCalculationBreakdown, PacingProposal
-from smartdialer.application.safety.models import SafetyDecisionResult, AuthoritativeCampaignState
-from smartdialer.domain.enums import SafetyDecisionType
+from smartdialer.application.pacing.models import PacingCalculationBreakdown
+from smartdialer.application.safety.models import SafetyDecisionResult
 from smartdialer.application.supervision.explainability import (
     PacingExplainer,
-    SafetyExplainer,
     ProviderExplainer,
     ReconciliationExplainer,
+    SafetyExplainer,
 )
 from smartdialer.application.supervision.telemetry import (
     ProviderStatsSnapshot,
     UnresolvedCaseSnapshot,
 )
+from smartdialer.domain.enums import SafetyDecisionType
 
 
 def test_pacing_explainer_matches_breakdown_without_invented_numbers():

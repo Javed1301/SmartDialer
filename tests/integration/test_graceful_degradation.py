@@ -9,8 +9,13 @@ from smartdialer.api.dependencies import AppContainer, set_container
 from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import UserRole, create_access_token
 from smartdialer.infrastructure.notifications import SlackNotifier
-from smartdialer.infrastructure.redis import AgentPresenceStore, RedisCache, RedisClientManager, RedisRateLimiter
-from smartdialer.ml import AnswerProbabilityPredictor, CallAttemptFeatures
+from smartdialer.infrastructure.redis import (
+    AgentPresenceStore,
+    RedisCache,
+    RedisClientManager,
+    RedisRateLimiter,
+)
+from smartdialer.ml import AnswerProbabilityPredictor
 
 
 @pytest.mark.asyncio

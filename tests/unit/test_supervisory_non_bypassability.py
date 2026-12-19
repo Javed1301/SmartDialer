@@ -14,12 +14,14 @@ Guarantees tested:
 11. A supervisory timeout cannot delay call allocation or webhook processing.
 12. Supervisory recommendations are never automatically executed.
 """
-from datetime import datetime, timezone, timedelta
 import inspect
-import pytest
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
-from smartdialer.application.supervision.base import ISupervisoryAgent
+import pytest
+
+from smartdialer.application.allocation.allocator import CallAllocator
+from smartdialer.application.safety.controller import SafetyController
 from smartdialer.application.supervision.agents import (
     CampaignSupervisorAgent,
     PacingAnalystAgent,
@@ -27,27 +29,23 @@ from smartdialer.application.supervision.agents import (
     ReconciliationAgent,
     SafetyAuditAgent,
 )
+from smartdialer.application.supervision.alerts.alert_sink import InMemoryAlertSink
+from smartdialer.application.supervision.alerts.models import AlertSeverity, AnomalyAlert, AnomalyType
 from smartdialer.application.supervision.telemetry import (
-    TelemetrySnapshot,
-    CampaignTelemetrySnapshot,
     AgentTelemetrySnapshot,
     CallTelemetrySnapshot,
-    PacingTelemetrySnapshot,
-    SafetyTelemetrySnapshot,
-    ProviderStatsSnapshot,
+    CampaignTelemetrySnapshot,
     EventProcessingTelemetrySnapshot,
+    PacingTelemetrySnapshot,
+    ProviderStatsSnapshot,
     ReconciliationTelemetrySnapshot,
+    SafetyTelemetrySnapshot,
+    TelemetrySnapshot,
     UnresolvedCaseSnapshot,
 )
-from smartdialer.application.supervision.alerts.models import AnomalyAlert, AnomalyType, AlertSeverity
-from smartdialer.application.supervision.alerts.alert_sink import InMemoryAlertSink
-from smartdialer.domain.enums import AgentStatus, CallStatus, BorrowerStatus
-from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 from smartdialer.infrastructure.providers.base import ITelecomProvider
-from smartdialer.application.allocation.allocator import CallAllocator
-from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.infrastructure.recovery.circuit_breaker import ProviderCircuitBreaker
-from smartdialer.application.safety.controller import SafetyController
+from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 
 
 @pytest.fixture
@@ -183,7 +181,7 @@ async def test_invariant_6_pacing_analyst_cannot_authorize_or_dispatch(base_snap
 @pytest.mark.asyncio
 async def test_invariant_7_safety_audit_agent_cannot_change_safety_decisions(base_snapshot):
     agent = SafetyAuditAgent()
-    result = await agent.evaluate(base_snapshot, "corr_safety_audit")
+    await agent.evaluate(base_snapshot, "corr_safety_audit")
     assert not hasattr(agent, "approve")
     assert not hasattr(agent, "override_decision")
     assert not hasattr(agent, "modify_rejection")

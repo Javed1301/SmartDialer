@@ -7,29 +7,27 @@ Contains 27 focused tests fulfilling all Milestone 5 validation requirements:
 - Crash recovery scenarios 1-5
 """
 import asyncio
-from datetime import datetime, timezone, timedelta
 import hashlib
 import hmac
-import json
+from datetime import datetime, timedelta, timezone
+
 import pytest
 import pytest_asyncio
-from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy import select
 
+from smartdialer.application.events.provider_event_processor import (
+    ProviderEventProcessor,
+)
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
     CallStatus,
     ProviderEventStatus,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
-from smartdialer.application.events.provider_event_processor import (
-    ProviderEventProcessor,
-    EventProcessingResult,
-)
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, ProviderEventRecord
 from smartdialer.infrastructure.providers.base import (
-    ProviderCallStatus,
     CallStatusResponse,
+    ProviderCallStatus,
 )
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.mock_provider_b import MockProviderB
@@ -647,7 +645,7 @@ async def test_18_submission_unknown_is_not_blindly_retried(session_factory, m5_
         call_id = call.id
 
     # If carrier lookup returns NOT_FOUND (call never reached provider)
-    sweep = await recovery.run_once(now=now)
+    await recovery.run_once(now=now)
     # The recovery service should inspect carrier status and resolve or escalate
     async with session_factory() as session:
         c_db = (await session.execute(select(CallRecord).where(CallRecord.id == call_id))).scalar_one()
@@ -684,7 +682,7 @@ async def test_19_cancel_requested_remains_occupied_until_authoritative_terminat
         "provider_call_id": "call_mock_active_19",
     }
 
-    sweep = await recovery.run_once(now=now)
+    await recovery.run_once(now=now)
 
     # Agent and Call MUST NOT be CANCELLED since carrier reported ACTIVE
     async with session_factory() as session:
@@ -714,7 +712,7 @@ async def test_20_reconciliation_escalated_remains_quarantined(session_factory, 
         session.add(call)
         await session.commit()
 
-    sweep = await recovery.run_once(now=now)
+    await recovery.run_once(now=now)
 
     # Remains quarantined
     async with session_factory() as session:
@@ -915,7 +913,7 @@ async def test_25_concurrent_recovery_workers_do_not_reclaim_same_work(session_f
 async def test_26_recovery_worker_crash_followed_by_safe_retry(session_factory, m5_setup):
     """26. Recovery worker crashes during claim; after lease expiry, replacement worker safely retries."""
     registry = m5_setup["registry"]
-    w1 = RecoveryService(session_factory, registry, worker_id="crashed_worker", recovery_lease_seconds=5.0)
+    RecoveryService(session_factory, registry, worker_id="crashed_worker", recovery_lease_seconds=5.0)
     w2 = RecoveryService(session_factory, registry, worker_id="backup_worker", recovery_lease_seconds=5.0)
 
     now = datetime.now(timezone.utc)
@@ -954,7 +952,7 @@ async def test_27_recovery_is_idempotent_across_repeated_runs(session_factory, m
     now = datetime.now(timezone.utc)
 
     # First run
-    s1 = await recovery.run_once(now=now)
+    await recovery.run_once(now=now)
 
     # Second run immediately after
     s2 = await recovery.run_once(now=now)

@@ -1,32 +1,28 @@
 """Recovery Service for crash recovery, lease reclamation, carrier-assisted reconciliation, and fencing."""
 import asyncio
-from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
 import logging
-from typing import Optional, List, Dict, Any, Set
 import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select, update, or_, and_
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation.lease import ReservationLeaseService
+from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 from smartdialer.domain.enums import (
+    TERMINAL_CALL_STATUSES,
     AgentStatus,
     BorrowerStatus,
     CallStatus,
-    CancellationOutcome,
-    TERMINAL_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
+from smartdialer.domain.models import Agent, Borrower, CallRecord
 from smartdialer.domain.state_machines.call_fsm import CallStateMachine
-from smartdialer.application.allocation.lease import ReservationLeaseService
-from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 from smartdialer.infrastructure.providers.base import (
-    ITelecomProvider,
     CallStatusRequest,
     CallStatusResponse,
     ProviderCallStatus,
-    CancelCallRequest,
-    CancelCallResponse,
 )
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 

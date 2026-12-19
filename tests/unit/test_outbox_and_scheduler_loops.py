@@ -9,7 +9,7 @@ from smartdialer.application.allocation.allocator import CallAllocator
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.safety.controller import SafetyController
 from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CampaignStatus, DialingMode, OutboxStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService

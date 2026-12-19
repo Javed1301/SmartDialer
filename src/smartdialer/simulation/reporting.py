@@ -1,10 +1,7 @@
 """Reporting utilities for exporting machine-readable JSON results and Markdown reports."""
-from datetime import datetime
 import json
 import os
-from typing import Dict, Any, Optional
-
-from smartdialer.simulation.metrics import SimulationMetrics
+from typing import Any, Dict
 
 
 class SimulationReportGenerator:

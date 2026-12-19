@@ -14,7 +14,6 @@ from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRe
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 
-
 FORBIDDEN_IMPORTS = (
     "CallAllocator",
     "OutboxDispatcherService",

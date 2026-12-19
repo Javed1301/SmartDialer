@@ -1,8 +1,8 @@
 """Shared feature engineering pipeline ensuring zero train/serve skew."""
-from dataclasses import dataclass
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 from typing import Any, Dict, List
 
 import numpy as np

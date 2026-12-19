@@ -1,19 +1,26 @@
 """Live PostgreSQL 16 Integration Tests for OutboxDispatcherService."""
 import asyncio
-from datetime import datetime, timezone, timedelta
 import json
 import os
+from datetime import datetime, timezone
+
 import pytest
 import pytest_asyncio
-from sqlalchemy import select, func, text
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, CampaignStatus, DialingMode, OutboxStatus
-from smartdialer.domain.models import Base, Agent, Borrower, Campaign, CallRecord, OutboxEvent
 from smartdialer.application.allocation import CallAllocator
+from smartdialer.domain.enums import (
+    AgentStatus,
+    BorrowerStatus,
+    CallStatus,
+    CampaignStatus,
+    DialingMode,
+    OutboxStatus,
+)
+from smartdialer.domain.models import Agent, Base, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
-from smartdialer.infrastructure.providers.mock_provider_b import MockProviderB
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 
@@ -114,7 +121,6 @@ async def test_pg_concurrent_outbox_dispatch_with_skip_locked(pg_session_factory
     On live PostgreSQL 16, test 4 concurrent workers claiming 8 pending events.
     Verifies FOR UPDATE SKIP LOCKED partitions rows with zero conflicts or duplicate dispatches.
     """
-    campaign_id = None
     async with pg_session_factory() as session:
         campaign = Campaign(
             name="PG Concurrent Campaign",
@@ -128,7 +134,6 @@ async def test_pg_concurrent_outbox_dispatch_with_skip_locked(pg_session_factory
         session.add(campaign)
         await session.commit()
         await session.refresh(campaign)
-        campaign_id = campaign.id
 
         for i in range(8):
             ag = Agent(campaign_id=campaign.id, name=f"PG_Agent_{i}", status=AgentStatus.RESERVED.value, last_heartbeat_at=datetime.now(timezone.utc))

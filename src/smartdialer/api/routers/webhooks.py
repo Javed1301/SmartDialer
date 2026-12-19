@@ -1,18 +1,17 @@
 """Telecom provider webhook ingestion router."""
 import json
 import logging
-from typing import Dict, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import ValidationError
 
-from smartdialer.api.dependencies import get_provider_registry, get_event_processor, get_rate_limiter
+from smartdialer.api.dependencies import get_event_processor, get_provider_registry, get_rate_limiter
 from smartdialer.api.schemas.webhook import WebhookEventPayload, WebhookIngestResponse
+from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 from smartdialer.core.config import Settings, get_settings
-from smartdialer.metrics.registry import WEBHOOK_EVENTS_TOTAL
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry, UnknownProviderError
 from smartdialer.infrastructure.redis import RedisRateLimiter
-from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
+from smartdialer.metrics.registry import WEBHOOK_EVENTS_TOTAL
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +100,7 @@ async def ingest_provider_event(
 
     # 5. Validate schema
     try:
-        validated_payload = WebhookEventPayload(**payload_data)
+        WebhookEventPayload(**payload_data)
     except ValidationError as err:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

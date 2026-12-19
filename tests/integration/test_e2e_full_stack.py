@@ -1,5 +1,4 @@
 """Full-stack E2E integration test against live PostgreSQL 16 + Redis 7."""
-from datetime import datetime, timezone
 import hashlib
 import hmac
 import json
@@ -9,13 +8,13 @@ import uuid
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from smartdialer.api.app import create_app
 from smartdialer.api.dependencies import AppContainer, set_container
-from smartdialer.core.config import Settings, get_settings
+from smartdialer.core.config import Settings
 from smartdialer.core.security import UserRole, create_access_token
 from smartdialer.domain.models import Base, CallRecord, MLPredictionRecord
 from smartdialer.infrastructure.redis import RedisClientManager

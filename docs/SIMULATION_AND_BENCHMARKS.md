@@ -192,27 +192,40 @@ All 78 simulation assertions will execute and pass, verifying event order determ
 > [!NOTE]
 > **Honest Measurement Disclaimer:** All measurements below were captured on a local Windows host against Dockerized **PostgreSQL 16 (`postgres:16-alpine`)**, **Redis 7 (`redis:7-alpine`)**, and the **FastAPI API container** (`scripts/benchmark_redis_vs_db.py`, saved to `simulation/results/day6_benchmarks.json`). These are **local Docker measurements, not a production SLA**.
 
-### 7.1 Agent Presence Lookup: PostgreSQL `COUNT(*)` vs. Redis `SMEMBERS` + `MGET`
+### 7.1 Agent Presence Lookup: PostgreSQL `COUNT(*)` vs. Redis `AgentPresenceStore` (100 – 10,000 Agents)
 
-| Active Agent Pool | PostgreSQL Mean (ms) | PostgreSQL p95 (ms) | Redis Mean (ms) | Redis p95 (ms) | p95 Speedup |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **100 agents** | 24.942 ms | 30.094 ms | 1.625 ms | 2.269 ms | **13.26x** |
-| **1,000 agents** | 24.292 ms | 26.586 ms | 7.481 ms | 9.579 ms | **2.78x** |
-| **5,000 agents** | 24.672 ms | 27.689 ms | 31.552 ms | 34.626 ms | **0.80x** |
-
-**Bottleneck Analysis (5,000-Agent Crossover):**
-- At 100–1,000 agents, Redis presence lookup is **2.78x–13.26x faster** at p95 than PostgreSQL `COUNT(*)`.
-- At **5,000 agents**, the current `RedisAgentPresence` implementation (`SMEMBERS` + `MGET` over `N` keys) performs $O(N)$ serialization/round-trip work in Python and reaches `34.626 ms` p95 vs PostgreSQL's `27.689 ms` p95.
-- **Remediation Path:** As noted in Section 5.3, migrating `RedisAgentPresence` from `SMEMBERS` + `MGET` to a **Redis Sorted Set (`ZADD` / `ZCOUNT` by heartbeat expiry timestamp)** reduces campaign capacity counting to $O(\log N)$ on the Redis server regardless of pool size.
-
-### 7.2 ML Inference & Local API Health Latency
-
-| Component | Samples | Mean Latency | p95 Latency |
+| Active Agent Pool | PostgreSQL Mean / p95 / p99 | Redis Mean / p95 / p99 | p95 Speedup |
 | :--- | :--- | :--- | :--- |
-| **ML Single Prediction (`AnswerProbabilityPredictor.predict`)** | 100 | `6.751 ms` | `7.279 ms` |
-| **FastAPI `GET /health` (Docker Container)** | 50 (`200 OK`) | `1.90 ms` | `2.19 ms` |
+| **100 agents** | `24.531` / `31.899` / `34.990 ms` | `1.703` / `2.439` / `2.443 ms` | **13.08x** |
+| **1,000 agents** | `24.471` / `30.828` / `32.282 ms` | `7.384` / `10.859` / `11.361 ms` | **2.84x** |
+| **10,000 agents** | `25.469` / `28.085` / `29.099 ms` | `65.056` / `87.024` / `92.277 ms` | **0.32x** |
 
-Reproduce the Redis vs PostgreSQL and ML inference benchmark locally (with Docker Postgres 16 + Redis 7 running):
+**Bottleneck Analysis (10,000-Agent Crossover):**
+- At 100–1,000 agents, Redis presence lookup is **2.84x–13.08x faster** at p95 than PostgreSQL `COUNT(*)`.
+- At **10,000 agents**, `AgentPresenceStore.count_fresh_available` intersects the `ZSET` heartbeat index with `SMEMBERS` / Python filtering in `O(N)` (`87.024 ms` p95 vs PostgreSQL's `28.085 ms` p95).
+- **Remediation Path:** Keeping `AVAILABLE` membership directly in a dedicated Redis Sorted Set (`ZCOUNT` on a single key per campaign) eliminates Python-side `O(N)` iteration and brings 10k counting to `O(log N)` on the Redis server.
+
+### 7.2 ML Inference & LangGraph Deterministic Timing
+
+| Component | Samples | Mean Latency | p95 Latency | p99 Latency |
+| :--- | :--- | :--- | :--- | :--- |
+| **ML Single Prediction (`AnswerProbabilityPredictor.predict`)** | 100 | `7.192 ms` | `9.951 ms` | `10.980 ms` |
+| **ML Batch Scoring (100 calls/batch)** | 30 batches | `756.978 ms` | `987.205 ms` | — |
+| **LangGraph Deterministic Report (`DETERMINISTIC_FALLBACK`)** | 50 | `0.0055 ms` | `0.007 ms` | `0.079 ms` |
+
+### 7.3 Concurrent API Throughput (Authenticated Docker FastAPI Container)
+
+| Endpoint | Concurrency | Requests | RPS | p50 / p95 / p99 | Status `200` / `429` / Errors |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET /health` | 10 | 40 | `724.37` | `12.014` / `18.678` / `22.262 ms` | `40` / `0` / `0` |
+| `GET /health` | 25 | 100 | `438.54` | `37.183` / `122.841` / `165.218 ms` | `100` / `0` / `0` |
+| `GET /health` | 50 | 200 | `417.14` | `78.843` / `299.484` / `429.516 ms` | `200` / `0` / `0` |
+| `GET /api/dialer/status` | 10 | 40 | `121.54` | `69.085` / `162.451` / `167.928 ms` | `40` / `0` / `0` |
+| `GET /api/dialer/status` | 25 | 100 | `131.50` | `171.593` / `308.938` / `348.373 ms` | `100` / `0` / `0` |
+| `GET /api/dialer/status` | 50 | 200 | `170.00` | `267.447` / `353.034` / `391.124 ms` | `200` / `0` / `0` |
+| `POST /api/dialer/run` | 15 | 30 | `113.67` | `105.446` / `173.602` / `176.619 ms` | `30` / `0` / `0` |
+
+Reproduce all Day 6 benchmarks locally (with Docker Postgres 16, Redis 7, and API running):
 ```powershell
 $env:PYTHONPATH="src"
 $env:POSTGRES_TEST_URL="postgresql+asyncpg://postgres:postgres@localhost:5432/smartdialer_test"

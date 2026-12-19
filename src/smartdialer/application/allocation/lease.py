@@ -1,13 +1,13 @@
 """Reservation lease management and reclamation service."""
-from datetime import datetime, timezone, timedelta
-from typing import Optional, List, Dict, Any
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select, update, and_, or_
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, ACTIVE_CALL_STATUSES
-from smartdialer.domain.models import Agent, Borrower, CallRecord
 from smartdialer.application.allocation.result import LeaseReclamationResult
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus
+from smartdialer.domain.models import Agent, Borrower, CallRecord
 
 
 class ReservationLeaseService:

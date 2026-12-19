@@ -1,9 +1,8 @@
 """Reproducible load benchmarks measuring event throughput, allocation latency, and memory."""
-import asyncio
-from dataclasses import dataclass, field
 import time
 import tracemalloc
-from typing import Dict, Any, List, Optional
+from dataclasses import dataclass, field
+from typing import Any, Dict, List
 
 import numpy as np
 

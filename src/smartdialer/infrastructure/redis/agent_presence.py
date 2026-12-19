@@ -1,6 +1,6 @@
 """Redis-backed hot agent heartbeat & availability tracking (advisory acceleration only)."""
-from datetime import datetime, timezone
 import logging
+from datetime import datetime, timezone
 from typing import Optional
 
 from smartdialer.domain.enums import AgentStatus

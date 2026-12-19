@@ -1,5 +1,6 @@
 """Unit tests for PredictivePacingEngine verifying mathematical formulations and scenarios."""
 import pytest
+
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.pacing.models import PacingTelemetry
 

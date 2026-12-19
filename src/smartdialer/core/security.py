@@ -1,14 +1,14 @@
 """Authentication (HS256 JWT + optional API key), RBAC roles, and PII masking helpers."""
 import base64
-from dataclasses import dataclass
-from enum import Enum
 import hashlib
 import hmac
 import json
 import time
+from dataclasses import dataclass
+from enum import Enum
 from typing import Any, Callable, Dict, Optional
 
-from fastapi import Depends, HTTPException, Header, status
+from fastapi import Depends, Header, HTTPException, status
 
 from smartdialer.core.config import Settings, get_settings
 

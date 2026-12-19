@@ -1,14 +1,13 @@
 """Metrics collector tracking operational performance, agent utilization, and safety invariants."""
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, Any, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
+
 import numpy as np
 
 from smartdialer.domain.enums import (
     AgentStatus,
     CallStatus,
-    ACTIVE_CALL_STATUSES,
-    TERMINAL_CALL_STATUSES,
 )
 
 VALID_ACTIVE_CALL_AGENT_STATUSES = {

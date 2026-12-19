@@ -1,10 +1,10 @@
 """Independent Safety Controller serving as the non-bypassable authorization gatekeeper."""
-from datetime import datetime, timezone, timedelta
 import json
 import threading
-from typing import Optional, Dict, Any, List
+from datetime import datetime, timedelta, timezone
+from typing import Dict, Optional
 
-from sqlalchemy import select, func, text, and_, or_
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.application.pacing.models import PacingProposal
@@ -12,19 +12,17 @@ from smartdialer.application.safety.models import (
     AuthoritativeCampaignState,
     SafetyDecisionResult,
 )
-from smartdialer.application.safety.rules import SafetyRuleEngine
 from smartdialer.application.safety.recovery import SafetyRecoveryTracker
+from smartdialer.application.safety.rules import SafetyRuleEngine
 from smartdialer.domain.enums import (
     AgentStatus,
     CallStatus,
-    CampaignStatus,
-    SafetyDecisionType,
 )
 from smartdialer.domain.models.agent import Agent
 from smartdialer.domain.models.call import CallRecord
 from smartdialer.domain.models.campaign import Campaign
 from smartdialer.domain.models.safety_decision import SafetyDecisionRecord
-from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry, CircuitState
+from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry
 
 
 class SafetyController:

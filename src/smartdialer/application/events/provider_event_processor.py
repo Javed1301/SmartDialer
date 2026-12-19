@@ -1,24 +1,24 @@
 """Provider Event Processor for normalized, monotonic, and idempotent webhook event ingestion."""
-from dataclasses import dataclass
-from datetime import datetime, timezone, timedelta
 import hashlib
 import json
 import logging
-from typing import Optional, Dict, Any, Union, List, Tuple
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import select, update, or_, and_
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.domain.enums import (
+    TERMINAL_CALL_STATUSES,
     AgentStatus,
     BorrowerStatus,
     CallStatus,
     ProviderEventStatus,
-    TERMINAL_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, ProviderEventRecord
 from smartdialer.domain.state_machines.call_fsm import CallStateMachine, TransitionResult
 from smartdialer.ml.feedback import record_call_outcome
 

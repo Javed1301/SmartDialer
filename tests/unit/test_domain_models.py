@@ -1,19 +1,18 @@
 """Unit tests for SQLAlchemy 2.0 domain models."""
 import pytest
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from smartdialer.domain.enums import AgentStatus, CallStatus, CampaignStatus, DialingMode
 from smartdialer.domain.models import (
-    Campaign,
     Agent,
     Borrower,
     CallRecord,
+    Campaign,
     OutboxEvent,
+    PacingDecisionRecord,
     ProviderEventRecord,
     SafetyDecisionRecord,
-    PacingDecisionRecord,
 )
-from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode, CampaignStatus
 
 
 @pytest.mark.asyncio

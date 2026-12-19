@@ -1,34 +1,34 @@
 """FastAPI router exposing read-only supervisory endpoints."""
-from datetime import datetime, timezone
 import logging
-from typing import List, Optional
 import uuid
+from datetime import datetime, timezone
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 
 from smartdialer.api.dependencies import (
-    get_supervisory_orchestrator,
     get_alert_sink,
     get_read_only_telemetry,
+    get_supervisory_orchestrator,
 )
 from smartdialer.api.schemas.supervision import (
-    ConsolidatedReportResponse,
-    SystemSupervisionStatusResponse,
     AnomalyAlertSchema,
+    ConsolidatedReportResponse,
+    FindingSchema,
     ProviderHealthResponse,
+    RecommendationSchema,
     ReconciliationSupervisionResponse,
     SafetyAuditResponse,
-    RecommendationSchema,
-    FindingSchema,
+    SystemSupervisionStatusResponse,
 )
-from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
-from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
 from smartdialer.application.supervision.alerts.alert_sink import IAlertSink
-from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService
 from smartdialer.application.supervision.explainability import (
     ProviderExplainer,
     ReconciliationExplainer,
 )
+from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
+from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService
+from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
 
 logger = logging.getLogger(__name__)
 

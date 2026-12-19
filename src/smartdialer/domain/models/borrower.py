@@ -1,14 +1,15 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional, List
-from sqlalchemy import String, Integer, DateTime, ForeignKey, Index
+from typing import TYPE_CHECKING, List, Optional
+
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from smartdialer.domain.enums import BorrowerStatus
 from smartdialer.domain.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
-    from smartdialer.domain.models.campaign import Campaign
     from smartdialer.domain.models.call import CallRecord
+    from smartdialer.domain.models.campaign import Campaign
 
 
 class Borrower(Base, TimestampMixin):

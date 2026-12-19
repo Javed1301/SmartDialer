@@ -1,5 +1,6 @@
 """Deterministic explainability generator for telecom provider reliability telemetry."""
 from typing import Any, Dict
+
 from smartdialer.application.supervision.telemetry import ProviderStatsSnapshot
 
 

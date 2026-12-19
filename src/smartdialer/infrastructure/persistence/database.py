@@ -1,7 +1,8 @@
 """Async database engine configuration, SQLite PRAGMA initialization, and session factories."""
 import os
-from typing import AsyncGenerator, Optional
-from sqlalchemy import event, text
+from typing import Optional
+
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,

@@ -1,19 +1,20 @@
 """Live PostgreSQL 16 Integration Tests for CallAllocator and Concurrency."""
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from typing import List
+
 import pytest
 import pytest_asyncio
-from sqlalchemy import select, func, text
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from smartdialer.application.allocation import AllocationResult, CallAllocator
 from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, CampaignStatus, DialingMode
-from smartdialer.domain.models import Base, Agent, Borrower, Campaign, CallRecord
-from smartdialer.application.allocation import CallAllocator, AllocationResult
+from smartdialer.domain.models import Agent, Base, Borrower, CallRecord, Campaign
 
 POSTGRES_TEST_URL = os.getenv("POSTGRES_TEST_URL")
 
@@ -556,7 +557,7 @@ async def test_postgresql_concurrent_campaign_pause_race(pg_session_factory):
     pause_task = asyncio.create_task(pause_worker())
     barrier.set()
 
-    results = await asyncio.gather(*alloc_tasks)
+    await asyncio.gather(*alloc_tasks)
     await pause_task
 
     # Post-pause allocation must be rejected

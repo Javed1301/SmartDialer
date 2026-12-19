@@ -1,16 +1,11 @@
 """Tests for Safety Controller fallbacks, stale lease recovery, and zero-orphan compliance."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import pytest
-from sqlalchemy import select, update
 
-from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
-from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode, CampaignStatus, BorrowerStatus
-from smartdialer.simulation.clock import SimulatedClock
-from smartdialer.simulation.event_queue import SimulationEventQueue
+from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode
+from smartdialer.domain.models import Agent, CallRecord
+from smartdialer.infrastructure.recovery.circuit_breaker import CircuitState
 from smartdialer.simulation.configuration import SimulationConfig
 from smartdialer.simulation.engine import DiscreteEventSimulationEngine
-from smartdialer.infrastructure.recovery.circuit_breaker import CircuitState
 
 
 @pytest.mark.asyncio

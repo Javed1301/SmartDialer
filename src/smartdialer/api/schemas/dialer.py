@@ -1,6 +1,7 @@
 """Pydantic schemas for Dialer execution and status."""
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
 from smartdialer.domain.enums import SafetyDecisionType

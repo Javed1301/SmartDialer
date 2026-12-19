@@ -1,12 +1,12 @@
 """Tests verifying atomic CAS claim invariants, non-premature cancellation, and Zero-Orphan protections."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.domain.enums import AgentStatus, CallStatus, CancellationOutcome
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 from smartdialer.domain.services.atomic_claim import AtomicBridgeClaimService
 
 

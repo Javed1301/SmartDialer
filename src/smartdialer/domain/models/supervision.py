@@ -1,7 +1,8 @@
 """Domain models for supervisory persistence and audit logs."""
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, Integer, DateTime, ForeignKey, Index, Text
+
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from smartdialer.domain.models.base import Base, TimestampMixin, utc_now

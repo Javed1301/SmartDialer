@@ -4,32 +4,167 @@
   "presence_lookup_db_vs_redis": [
     {
       "agents": 100,
-      "postgres_mean_ms": 24.942,
-      "postgres_p95_ms": 30.094,
-      "redis_mean_ms": 1.625,
-      "redis_p95_ms": 2.269,
-      "speedup_p95_x": 13.26
+      "postgres_mean_ms": 24.531,
+      "postgres_p95_ms": 31.899,
+      "postgres_p99_ms": 34.99,
+      "redis_mean_ms": 1.703,
+      "redis_p95_ms": 2.439,
+      "redis_p99_ms": 2.443,
+      "speedup_p95_x": 13.08
     },
     {
       "agents": 1000,
-      "postgres_mean_ms": 24.292,
-      "postgres_p95_ms": 26.586,
-      "redis_mean_ms": 7.481,
-      "redis_p95_ms": 9.579,
-      "speedup_p95_x": 2.78
+      "postgres_mean_ms": 24.471,
+      "postgres_p95_ms": 30.828,
+      "postgres_p99_ms": 32.282,
+      "redis_mean_ms": 7.384,
+      "redis_p95_ms": 10.859,
+      "redis_p99_ms": 11.361,
+      "speedup_p95_x": 2.84
     },
     {
-      "agents": 5000,
-      "postgres_mean_ms": 24.672,
-      "postgres_p95_ms": 27.689,
-      "redis_mean_ms": 31.552,
-      "redis_p95_ms": 34.626,
-      "speedup_p95_x": 0.8
+      "agents": 10000,
+      "postgres_mean_ms": 25.469,
+      "postgres_p95_ms": 28.085,
+      "postgres_p99_ms": 29.099,
+      "redis_mean_ms": 65.056,
+      "redis_p95_ms": 87.024,
+      "redis_p99_ms": 92.277,
+      "speedup_p95_x": 0.32
     }
   ],
-  "ml_single_inference_ms": {
-    "samples": 100,
-    "mean_ms": 6.751,
-    "p95_ms": 7.279
+  "ml_inference_ms": {
+    "single_samples": 100,
+    "single_mean_ms": 7.192,
+    "single_p95_ms": 9.951,
+    "single_p99_ms": 10.98,
+    "batch_100_samples": 30,
+    "batch_100_mean_ms": 756.978,
+    "batch_100_p95_ms": 987.205
+  },
+  "langgraph_deterministic_ms": {
+    "mode": "DETERMINISTIC_FALLBACK",
+    "samples": 50,
+    "mean_ms": 0.0055,
+    "p95_ms": 0.007,
+    "p99_ms": 0.079
+  },
+  "api_concurrent_load": {
+    "base_url": "http://127.0.0.1:8000",
+    "auth_ok": true,
+    "runs": [
+      {
+        "endpoint": "/health",
+        "method": "GET",
+        "concurrency": 10,
+        "total_requests": 40,
+        "rps": 724.37,
+        "p50_ms": 12.014,
+        "p95_ms": 18.678,
+        "p99_ms": 22.262,
+        "status_200": 40,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 40
+        }
+      },
+      {
+        "endpoint": "/api/dialer/status",
+        "method": "GET",
+        "concurrency": 10,
+        "total_requests": 40,
+        "rps": 121.54,
+        "p50_ms": 69.085,
+        "p95_ms": 162.451,
+        "p99_ms": 167.928,
+        "status_200": 40,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 40
+        }
+      },
+      {
+        "endpoint": "/health",
+        "method": "GET",
+        "concurrency": 25,
+        "total_requests": 100,
+        "rps": 438.54,
+        "p50_ms": 37.183,
+        "p95_ms": 122.841,
+        "p99_ms": 165.218,
+        "status_200": 100,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 100
+        }
+      },
+      {
+        "endpoint": "/api/dialer/status",
+        "method": "GET",
+        "concurrency": 25,
+        "total_requests": 100,
+        "rps": 131.5,
+        "p50_ms": 171.593,
+        "p95_ms": 308.938,
+        "p99_ms": 348.373,
+        "status_200": 100,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 100
+        }
+      },
+      {
+        "endpoint": "/health",
+        "method": "GET",
+        "concurrency": 50,
+        "total_requests": 200,
+        "rps": 417.14,
+        "p50_ms": 78.843,
+        "p95_ms": 299.484,
+        "p99_ms": 429.516,
+        "status_200": 200,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 200
+        }
+      },
+      {
+        "endpoint": "/api/dialer/status",
+        "method": "GET",
+        "concurrency": 50,
+        "total_requests": 200,
+        "rps": 170.0,
+        "p50_ms": 267.447,
+        "p95_ms": 353.034,
+        "p99_ms": 391.124,
+        "status_200": 200,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 200
+        }
+      },
+      {
+        "endpoint": "/api/dialer/run",
+        "method": "POST",
+        "concurrency": 15,
+        "total_requests": 30,
+        "rps": 113.67,
+        "p50_ms": 105.446,
+        "p95_ms": 173.602,
+        "p99_ms": 176.619,
+        "status_200": 30,
+        "status_429_rate_limited": 0,
+        "other_error_count": 0,
+        "status_breakdown": {
+          "200": 30
+        }
+      }
+    ]
   }
 }

@@ -1,6 +1,6 @@
 """Agent Finite State Machine enforcing strict occupancy and lifecycle transitions."""
-from datetime import datetime, timezone
-from typing import Dict, Set, Optional
+from datetime import datetime
+from typing import Dict, Optional, Set
 
 from smartdialer.domain.enums import AgentStatus
 from smartdialer.domain.exceptions import InvalidStateTransitionError

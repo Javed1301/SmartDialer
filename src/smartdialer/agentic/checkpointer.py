@@ -1,8 +1,8 @@
 """Persistent thread checkpoint store backed by SQLAlchemy (PostgreSQL & SQLite)."""
 import json
 import logging
-from typing import Any, Dict, Optional
 import uuid
+from typing import Any, Dict, Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker

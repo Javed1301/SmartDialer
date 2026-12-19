@@ -1,17 +1,13 @@
 """Tests for SimulatedTelecomProvider carrier faults, outages, and webhook mutations."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import pytest
 
 from smartdialer.infrastructure.providers.base import (
     InitiateCallRequest,
     ProviderSubmissionOutcome,
-    ProviderCallStatus,
 )
 from smartdialer.simulation.clock import SimulatedClock
 from smartdialer.simulation.event_queue import SimulationEventQueue
 from smartdialer.simulation.providers.simulated_provider import SimulatedTelecomProvider
-from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 
 
 @pytest.mark.asyncio

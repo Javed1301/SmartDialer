@@ -1,8 +1,6 @@
 """Unit tests for the Independent Safety Controller evaluating boundaries, rules, and decisions."""
-import pytest
-from datetime import datetime, timezone
 
-from smartdialer.application.pacing.models import PacingProposal, PacingCalculationBreakdown
+from smartdialer.application.pacing.models import PacingCalculationBreakdown, PacingProposal
 from smartdialer.application.safety.controller import SafetyController
 from smartdialer.application.safety.models import AuthoritativeCampaignState
 from smartdialer.domain.enums import SafetyDecisionType

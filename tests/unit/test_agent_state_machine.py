@@ -1,5 +1,6 @@
 """Unit tests for Agent Finite State Machine (AgentStateMachine)."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from smartdialer.domain.enums import AgentStatus

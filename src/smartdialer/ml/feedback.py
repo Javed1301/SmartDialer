@@ -1,9 +1,9 @@
 """Non-blocking prediction logging and call-outcome backfill for closed-loop ML drift tracking."""
-from datetime import datetime, timezone
 import logging
+from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.domain.models.campaign import Campaign

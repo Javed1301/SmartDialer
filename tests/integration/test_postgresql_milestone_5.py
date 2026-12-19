@@ -1,18 +1,17 @@
 """PostgreSQL 16 integration tests for Milestone 5 composite unique index and recovery fencing."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import os
+from datetime import datetime, timezone
+
 import pytest
 import pytest_asyncio
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from smartdialer.domain.models import Base, Campaign, Agent, Borrower, CallRecord, ProviderEventRecord
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, ProviderEventStatus
 from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
-from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
+from smartdialer.domain.enums import CallStatus, ProviderEventStatus
+from smartdialer.domain.models import Base, Borrower, CallRecord, Campaign
 from smartdialer.infrastructure.providers.base import ProviderCallStatus
+from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
 

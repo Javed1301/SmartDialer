@@ -1,22 +1,22 @@
 """Read-only telemetry snapshot interface and query service."""
-from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
 import logging
-from typing import Any, Dict, List, Optional
 import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import CallStatus, AgentStatus, BorrowerStatus
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus
 from smartdialer.domain.models import (
-    Campaign,
     Agent,
     Borrower,
     CallRecord,
+    Campaign,
+    PacingDecisionRecord,
     ProviderEventRecord,
     SafetyDecisionRecord,
-    PacingDecisionRecord,
 )
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry

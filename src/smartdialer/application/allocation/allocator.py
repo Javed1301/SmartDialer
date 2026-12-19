@@ -1,26 +1,26 @@
 """CallAllocator implementing concurrency-safe, atomic agent and borrower reservations."""
 import asyncio
-from datetime import datetime, timezone, timedelta
 import json
 import random
-from typing import Optional, List
 import uuid
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
 
-from sqlalchemy import select, update, func, or_
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation.lease import ReservationLeaseService
+from smartdialer.application.allocation.result import AllocationResult, LeaseReclamationResult
 from smartdialer.domain.enums import (
+    ACTIVE_CALL_STATUSES,
     AgentStatus,
     BorrowerStatus,
     CallStatus,
     CampaignStatus,
     OutboxStatus,
-    ACTIVE_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
-from smartdialer.application.allocation.result import AllocationResult, LeaseReclamationResult
-from smartdialer.application.allocation.lease import ReservationLeaseService
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 
 
 class CallAllocator:

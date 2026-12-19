@@ -1,12 +1,13 @@
 """Concurrency tests verifying competing assignments cannot both succeed."""
 import asyncio
 from datetime import datetime, timezone
+
 import pytest
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.domain.enums import AgentStatus, CallStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 from smartdialer.domain.services.atomic_claim import AtomicBridgeClaimService
 
 

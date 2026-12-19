@@ -1,14 +1,13 @@
 """Unit tests verifying atomic commitment of CallAllocation and OutboxEvent."""
-import asyncio
-from datetime import datetime, timezone
 import json
+
 import pytest
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, OutboxStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
 from smartdialer.application.allocation import CallAllocator
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus, OutboxStatus
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 
 
 @pytest.mark.asyncio

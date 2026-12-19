@@ -1,10 +1,10 @@
 """Provider Circuit Breaker implementing sliding-window failure tracking and health gates."""
 import asyncio
-from collections import deque
-from enum import Enum
 import threading
 import time
-from typing import Optional, Dict, Any
+from collections import deque
+from enum import Enum
+from typing import Any, Dict, Optional
 
 
 class CircuitState(str, Enum):

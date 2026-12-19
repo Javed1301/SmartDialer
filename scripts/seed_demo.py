@@ -1,7 +1,7 @@
 """Idempotent seed script populating synthetic demo campaigns, agents, and borrowers."""
 import asyncio
-from datetime import datetime, timezone
 import logging
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 

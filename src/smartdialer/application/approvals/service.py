@@ -1,8 +1,8 @@
 """Human-in-the-Loop (HITL) Approval Queue service with atomic CAS & LangFuse feedback."""
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import logging
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker

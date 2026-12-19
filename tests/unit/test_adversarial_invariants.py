@@ -1,24 +1,20 @@
 """Adversarial verification unit tests covering all 5 core invariant areas."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
-from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation import CallAllocator
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
     CallStatus,
-    CampaignStatus,
     CancellationOutcome,
-    ACTIVE_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
-from smartdialer.domain.exceptions import InvalidStateTransitionError
-from smartdialer.domain.state_machines.call_fsm import CallStateMachine
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 from smartdialer.domain.services.atomic_claim import AtomicBridgeClaimService
-from smartdialer.application.allocation import CallAllocator
-
+from smartdialer.domain.state_machines.call_fsm import CallStateMachine
 
 # ==============================================================================
 # AREA 4: Borrower Eligibility & NULL Cooldown Semantics

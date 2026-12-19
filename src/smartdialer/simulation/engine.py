@@ -1,47 +1,42 @@
 """Discrete-event simulation engine driving actual SmartDialer production services."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import logging
-import math
 import os
 import tempfile
-from typing import Optional, Dict, Any, List, Set, Tuple
 import uuid
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select, update, func, and_, or_
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from smartdialer.domain.models.base import Base
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
+from smartdialer.application.allocation.allocator import CallAllocator
+from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
+from smartdialer.application.pacing.engine import PredictivePacingEngine
+from smartdialer.application.pacing.ewma import EWMAEstimator
+from smartdialer.application.pacing.models import PacingTelemetry
+from smartdialer.application.safety.controller import SafetyController
+from smartdialer.application.safety.recovery import SafetyRecoveryTracker
 from smartdialer.domain.enums import (
+    ACTIVE_CALL_STATUSES,
     AgentStatus,
     BorrowerStatus,
     CallStatus,
-    DialingMode,
     CampaignStatus,
-    OutboxStatus,
-    ACTIVE_CALL_STATUSES,
+    DialingMode,
 )
-from smartdialer.application.allocation.allocator import CallAllocator
-from smartdialer.application.allocation.lease import ReservationLeaseService
-from smartdialer.application.pacing.engine import PredictivePacingEngine
-from smartdialer.application.pacing.models import PacingTelemetry
-from smartdialer.application.pacing.ewma import EWMAEstimator
-from smartdialer.application.safety.controller import SafetyController
-from smartdialer.application.safety.recovery import SafetyRecoveryTracker
-from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
-from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
-from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
+from smartdialer.domain.models.base import Base
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
-
-from smartdialer.simulation.clock import SimulatedClock
-from smartdialer.simulation.event_queue import SimulationEventQueue
-from smartdialer.simulation.models import SimulationEvent, EventType, EventPriority
-from smartdialer.simulation.configuration import SimulationConfig
+from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
+from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.simulation.circuit_breaker import SimulatedCircuitBreakerRegistry
+from smartdialer.simulation.clock import SimulatedClock
+from smartdialer.simulation.configuration import SimulationConfig
+from smartdialer.simulation.event_queue import SimulationEventQueue
+from smartdialer.simulation.metrics import SimulationMetrics, SimulationMetricsCollector
+from smartdialer.simulation.models import EventPriority, EventType, SimulationEvent
 from smartdialer.simulation.providers.simulated_provider import SimulatedTelecomProvider
-from smartdialer.simulation.metrics import SimulationMetricsCollector, SimulationMetrics
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,6 @@
 """Scenario D — Dynamic Campaign Conditions (Time-varying workloads, outages, and recovery)."""
-from typing import List
 from smartdialer.domain.enums import DialingMode
-from smartdialer.simulation.configuration import SimulationConfig, DynamicPeriodConfig
+from smartdialer.simulation.configuration import DynamicPeriodConfig, SimulationConfig
 
 
 def create_scenario_d_config(

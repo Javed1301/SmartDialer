@@ -9,14 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from smartdialer.api.dependencies import get_agent_presence, get_db_session
 from smartdialer.api.schemas.agent import (
     AgentCreate,
+    AgentHeartbeatResponse,
     AgentResponse,
     AgentStatusUpdate,
-    AgentHeartbeatResponse,
 )
 from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
-from smartdialer.domain.enums import AgentStatus, ACTIVE_CALL_STATUSES
-from smartdialer.domain.models import Agent, Campaign, CallRecord
+from smartdialer.domain.enums import ACTIVE_CALL_STATUSES, AgentStatus
+from smartdialer.domain.models import Agent, CallRecord, Campaign
 from smartdialer.domain.state_machines.agent_fsm import AgentStateMachine
 from smartdialer.infrastructure.redis import AgentPresenceStore
 

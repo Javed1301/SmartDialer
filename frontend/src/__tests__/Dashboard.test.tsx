@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { api, loadSession, saveSession } from '../api/client';
 import { AgentsPage, ProvidersPage } from '../pages/OperationsPages';
 import { ApprovalQueuePage, BenchmarksPage, MLInsightsPage } from '../pages/IntelligencePages';
 
@@ -146,5 +147,48 @@ describe('SmartDialer Dashboard Critical Views', () => {
     );
     expect(screen.getByText('apr_123')).toBeInTheDocument();
     expect(screen.queryByText('Approve')).not.toBeInTheDocument();
+  });
+
+  it('allows supervisor role to Approve in ApprovalQueuePage', async () => {
+    const onDecide = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ApprovalQueuePage
+        role="supervisor"
+        stats={{ pending_count: 1, approved_count: 0, rejected_count: 0, auto_triaged_investigations: 4, escalated_investigations: 1, autonomous_ratio: 0.8 }}
+        onDecide={onDecide}
+        approvals={[
+          {
+            approval_id: 'apr_456',
+            investigation_id: 'inv_456',
+            campaign_id: 1,
+            call_id: 77,
+            risk_level: 'HIGH',
+            action_type: 'INVESTIGATE_RECONCILIATION',
+            proposed_payload_json: '{}',
+            rationale: 'Call 77 stuck in SUBMISSION_UNKNOWN',
+            status: 'PENDING',
+            decided_by: null,
+            decision_note: null,
+            decided_at: null,
+            feedback_score: null,
+            created_at: '2026-12-20T00:00:00Z',
+          },
+        ]}
+      />,
+    );
+    const approveBtn = screen.getByRole('button', { name: /Approve/i });
+    expect(approveBtn).toBeInTheDocument();
+    fireEvent.click(approveBtn);
+    expect(onDecide).toHaveBeenCalledWith('apr_456', true, '');
+  });
+
+  it('clears stored session on HTTP 401 from authenticated API client', async () => {
+    saveSession({ access_token: 'expired-jwt', username: 'sup', role: 'supervisor' });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ detail: 'Invalid token' }), { status: 401 }),
+    );
+    await expect(api.getDialerStatus()).rejects.toThrow('Invalid token');
+    expect(loadSession()).toBeNull();
+    fetchSpy.mockRestore();
   });
 });

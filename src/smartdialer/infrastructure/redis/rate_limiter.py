@@ -1,7 +1,7 @@
 """Redis-backed fixed-window rate limiter with fail-open degradation."""
-from dataclasses import dataclass
 import logging
 import time
+from dataclasses import dataclass
 
 from smartdialer.infrastructure.redis.client import RedisClientManager
 from smartdialer.metrics.registry import RATE_LIMIT_REJECTED_TOTAL, REDIS_ERRORS_TOTAL

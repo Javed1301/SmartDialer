@@ -5,7 +5,7 @@ from typing import Optional
 from sqlalchemy import DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from smartdialer.domain.models.base import Base, TimestampMixin, utc_now
+from smartdialer.domain.models.base import Base, TimestampMixin
 
 
 class AgentInvestigationRecord(Base, TimestampMixin):

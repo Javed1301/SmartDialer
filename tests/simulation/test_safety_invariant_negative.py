@@ -1,13 +1,12 @@
 """Negative tests: deliberately create each safety violation and prove the counter detects it.
 Normal-flow tests: prove legitimate transitions do NOT create false positives.
 """
-import asyncio
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+
 import pytest
 
 from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode
-from smartdialer.simulation.metrics import SimulationMetricsCollector, SafetyViolation
-
+from smartdialer.simulation.metrics import SimulationMetricsCollector
 
 # ═══════════════════════════════════════════════════════════════════════
 # A. DOUBLE RESERVATION — agent owning multiple simultaneous active calls
@@ -821,11 +820,12 @@ class TestAgentAvailabilityDropAndUnassignedCalls:
     @pytest.mark.asyncio
     async def test_engine_db_level_availability_drop_and_unassigned_call(self):
         """End-to-end database validation of agent availability drop and unassigned call."""
+        from sqlalchemy import update
+
+        from smartdialer.domain.enums import AgentStatus, CallStatus
         from smartdialer.domain.models import Agent, CallRecord
-        from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode
         from smartdialer.simulation.configuration import SimulationConfig
         from smartdialer.simulation.engine import DiscreteEventSimulationEngine
-        from sqlalchemy import update
 
         config = SimulationConfig(
             scenario_name="E2E_Drop_Occupancy_Test",

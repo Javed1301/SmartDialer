@@ -1,10 +1,11 @@
 """Tests verifying Alembic migration 0004 compatibility on SQLite."""
 import os
 import tempfile
-import pytest
+
 from alembic.config import Config
-from alembic import command
 from sqlalchemy import create_engine, inspect, text
+
+from alembic import command
 
 
 def test_migration_0004_upgrade_and_downgrade_sqlite():

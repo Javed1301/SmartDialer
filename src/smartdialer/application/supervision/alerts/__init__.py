@@ -1,18 +1,18 @@
 """Supervisory alerting and anomaly detection package."""
-from smartdialer.application.supervision.alerts.models import (
-    AnomalyType,
-    AlertSeverity,
-    AlertStatus,
-    AnomalyAlert,
+from smartdialer.application.supervision.alerts.alert_sink import (
+    DatabaseAlertSink,
+    IAlertSink,
+    InMemoryAlertSink,
 )
 from smartdialer.application.supervision.alerts.anomaly_detector import (
     AnomalyDetector,
     AnomalyThresholds,
 )
-from smartdialer.application.supervision.alerts.alert_sink import (
-    IAlertSink,
-    InMemoryAlertSink,
-    DatabaseAlertSink,
+from smartdialer.application.supervision.alerts.models import (
+    AlertSeverity,
+    AlertStatus,
+    AnomalyAlert,
+    AnomalyType,
 )
 
 __all__ = [

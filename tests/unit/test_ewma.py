@@ -1,8 +1,8 @@
 """Unit tests for EWMA estimators covering smoothing, edge cases, and campaign isolation."""
 import pytest
+
 from smartdialer.application.pacing.ewma import (
     EWMAEstimator,
-    CampaignEWMATracker,
     EWMARegistry,
 )
 

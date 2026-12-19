@@ -1,13 +1,13 @@
 """Outbox Dispatcher Service for asynchronous, reliable telecom dispatch."""
 import asyncio
-from dataclasses import dataclass
-from datetime import datetime, timezone, timedelta
 import json
 import logging
-from typing import Optional, List, Dict, Any
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select, update, or_, and_
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.domain.enums import (
@@ -15,19 +15,17 @@ from smartdialer.domain.enums import (
     BorrowerStatus,
     CallStatus,
     OutboxStatus,
-    TERMINAL_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.infrastructure.providers.base import (
-    ITelecomProvider,
     InitiateCallRequest,
     InitiateCallResponse,
+    ITelecomProvider,
     ProviderSubmissionOutcome,
 )
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.circuit_breaker import (
     CircuitBreakerRegistry,
-    CircuitState,
 )
 from smartdialer.metrics.registry import (
     OUTBOX_DISPATCH_LATENCY_SECONDS,

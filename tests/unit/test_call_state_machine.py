@@ -4,11 +4,10 @@ import pytest
 from smartdialer.domain.enums import CallStatus
 from smartdialer.domain.exceptions import (
     InvalidStateTransitionError,
-    TerminalStateError,
     OutOfOrderEventError,
 )
 from smartdialer.domain.models.call import CallRecord
-from smartdialer.domain.state_machines.call_fsm import CallStateMachine, TransitionResult
+from smartdialer.domain.state_machines.call_fsm import CallStateMachine
 
 
 def test_call_valid_lifecycle_transitions():

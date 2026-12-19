@@ -1,8 +1,5 @@
 """Unit tests for SafetyRecoveryTracker verifying 15-sample 1-Hz recovery mechanics."""
 import concurrent.futures
-import threading
-import time
-import pytest
 
 from smartdialer.application.safety.recovery import SafetyRecoveryTracker
 

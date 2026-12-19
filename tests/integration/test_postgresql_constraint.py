@@ -12,15 +12,16 @@ Fulfills Acceptance Criterion 6 & Milestone 1 Live PostgreSQL Verification:
      RECONCILIATION_ESCALATED) remain strictly protected by the partial unique index.
 """
 import os
-import pytest
-from sqlalchemy.schema import CreateIndex
-from sqlalchemy.dialects import postgresql
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy import update, select
 
-from smartdialer.domain.models import Base, Campaign, Agent, Borrower, CallRecord
-from smartdialer.domain.enums import CallStatus, CampaignStatus, AgentStatus, BorrowerStatus
+import pytest
+from sqlalchemy import update
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.schema import CreateIndex
+
+from smartdialer.domain.enums import AgentStatus, CallStatus, CampaignStatus
+from smartdialer.domain.models import Agent, Base, Borrower, CallRecord, Campaign
 
 
 def test_postgresql_ddl_compilation():

@@ -1,9 +1,9 @@
 """Data models and enums for supervisory anomalies and alerts."""
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, Optional
-import uuid
 
 
 class AnomalyType(str, Enum):

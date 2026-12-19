@@ -8,13 +8,15 @@ Targeted Closure Tests for Milestone 5:
 import json
 import time
 import uuid
-import hmac
-import hashlib
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.events.provider_event_processor import (
+    ProviderEventProcessor,
+)
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
@@ -22,13 +24,8 @@ from smartdialer.domain.enums import (
     CampaignStatus,
     ProviderEventStatus,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
-from smartdialer.application.events.provider_event_processor import (
-    ProviderEventProcessor,
-)
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, ProviderEventRecord
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
-from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
-
 
 # ==============================================================================
 # Area 1: Completion Evidence & Contradictory Delayed ANSWERED

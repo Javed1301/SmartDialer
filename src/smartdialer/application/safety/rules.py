@@ -1,6 +1,6 @@
 """Deterministic safety rules evaluating authoritative state against regulatory and concurrency bounds."""
 import math
-from typing import Tuple, Dict, Any
+from typing import Tuple
 
 from smartdialer.application.safety.models import AuthoritativeCampaignState
 from smartdialer.domain.enums import SafetyDecisionType

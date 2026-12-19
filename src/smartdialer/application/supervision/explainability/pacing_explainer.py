@@ -1,5 +1,6 @@
 """Deterministic explainability generator for predictive pacing decisions."""
 from typing import Any, Dict, Optional
+
 from smartdialer.application.pacing.models import PacingCalculationBreakdown, PacingProposal
 
 

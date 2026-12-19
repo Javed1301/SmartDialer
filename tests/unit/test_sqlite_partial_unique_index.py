@@ -1,11 +1,11 @@
 """Executable SQLite tests proving the active-call-per-agent partial unique index invariants."""
 import pytest
-from sqlalchemy import update, select
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.domain.enums import CallStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 
 
 @pytest.mark.asyncio

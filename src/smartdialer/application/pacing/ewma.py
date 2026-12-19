@@ -1,9 +1,8 @@
 """Exponentially Weighted Moving Average (EWMA) estimators for dialing telemetry."""
-from collections import OrderedDict
-from datetime import datetime
 import math
 import threading
-from typing import Optional, Dict, Any, Set
+from collections import OrderedDict
+from typing import Any, Dict, Optional
 
 
 class EWMAEstimator:

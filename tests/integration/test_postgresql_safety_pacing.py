@@ -1,19 +1,26 @@
 """Live PostgreSQL 16 Integration Tests for Pacing and Safety Decision Persistence."""
-import asyncio
-from datetime import datetime, timezone, timedelta
 import os
+from datetime import datetime, timedelta, timezone
+
 import pytest
 import pytest_asyncio
 from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from smartdialer.domain.enums import AgentStatus, CallStatus, CampaignStatus, DialingMode, SafetyDecisionType
-from smartdialer.domain.models import Base, Agent, Borrower, Campaign, CallRecord, SafetyDecisionRecord, PacingDecisionRecord
 from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.pacing.models import PacingTelemetry
 from smartdialer.application.safety.controller import SafetyController
-from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry
+from smartdialer.domain.enums import AgentStatus, CallStatus, CampaignStatus, DialingMode, SafetyDecisionType
+from smartdialer.domain.models import (
+    Agent,
+    Base,
+    Borrower,
+    CallRecord,
+    Campaign,
+    PacingDecisionRecord,
+    SafetyDecisionRecord,
+)
 
 POSTGRES_TEST_URL = os.getenv("POSTGRES_TEST_URL")
 

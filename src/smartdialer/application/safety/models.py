@@ -1,7 +1,7 @@
 """Data models and evaluation result contracts for the Independent Safety Controller."""
 from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
 
 from smartdialer.domain.enums import SafetyDecisionType
 

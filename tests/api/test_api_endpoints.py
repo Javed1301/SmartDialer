@@ -2,17 +2,15 @@
 import hashlib
 import hmac
 import json
+
 import pytest
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from httpx import ASGITransport, AsyncClient
 
 from smartdialer.api.app import create_app
-from smartdialer.api.dependencies import set_container, AppContainer
+from smartdialer.api.dependencies import AppContainer, set_container
 from smartdialer.core.config import get_settings
 from smartdialer.core.security import UserRole, create_access_token
-from smartdialer.domain.models import Base
-from smartdialer.domain.enums import AgentStatus, DialingMode, CampaignStatus
 
 
 @pytest_asyncio.fixture

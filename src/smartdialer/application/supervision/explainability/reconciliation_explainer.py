@@ -1,5 +1,6 @@
 """Deterministic explainability generator for unresolved reconciliation cases."""
 from typing import Any, Dict
+
 from smartdialer.application.supervision.telemetry import UnresolvedCaseSnapshot
 
 

@@ -1,6 +1,5 @@
 """Command-line script to run all M7 simulation scenarios and benchmarks and generate JSON artifacts."""
 import asyncio
-import json
 import os
 import sys
 
@@ -8,16 +7,15 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from smartdialer.domain.enums import DialingMode
-from smartdialer.simulation.configuration import SimulationConfig
-from smartdialer.simulation.scenario_runner import ScenarioRunner
+from smartdialer.simulation.benchmarks.load_benchmark import LoadBenchmarkRunner
 from smartdialer.simulation.reporting import SimulationReportGenerator
+from smartdialer.simulation.scenario_runner import ScenarioRunner
 from smartdialer.simulation.scenarios import (
     create_scenario_a_config,
     create_scenario_b_config,
     create_scenario_c_config,
     create_scenario_d_config,
 )
-from smartdialer.simulation.benchmarks.load_benchmark import LoadBenchmarkRunner
 
 
 async def main():

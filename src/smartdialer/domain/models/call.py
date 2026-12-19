@@ -1,15 +1,16 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional, List
-from sqlalchemy import String, Integer, DateTime, ForeignKey, Index, text
+from typing import TYPE_CHECKING, List, Optional
+
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from smartdialer.domain.enums import CallStatus, ACTIVE_CALL_STATUSES
+from smartdialer.domain.enums import ACTIVE_CALL_STATUSES, CallStatus
 from smartdialer.domain.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
-    from smartdialer.domain.models.campaign import Campaign
     from smartdialer.domain.models.agent import Agent
     from smartdialer.domain.models.borrower import Borrower
+    from smartdialer.domain.models.campaign import Campaign
     from smartdialer.domain.models.events import ProviderEventRecord
 
 

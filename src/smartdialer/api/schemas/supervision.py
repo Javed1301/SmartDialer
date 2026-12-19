@@ -1,7 +1,8 @@
 """Pydantic response schemas for read-only supervisory endpoints."""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, Field
+
+from pydantic import BaseModel, ConfigDict
 
 
 class FindingSchema(BaseModel):

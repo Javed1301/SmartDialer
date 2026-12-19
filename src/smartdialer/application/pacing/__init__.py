@@ -1,14 +1,14 @@
-from smartdialer.application.pacing.models import (
-    PacingTelemetry,
-    PacingCalculationBreakdown,
-    PacingProposal,
-)
+from smartdialer.application.pacing.engine import PredictivePacingEngine
 from smartdialer.application.pacing.ewma import (
-    EWMAEstimator,
     CampaignEWMATracker,
+    EWMAEstimator,
     EWMARegistry,
 )
-from smartdialer.application.pacing.engine import PredictivePacingEngine
+from smartdialer.application.pacing.models import (
+    PacingCalculationBreakdown,
+    PacingProposal,
+    PacingTelemetry,
+)
 
 __all__ = [
     "PacingTelemetry",

@@ -1,5 +1,6 @@
 """Telecom Provider Registry for dynamic provider lookup and campaign binding."""
-from typing import Dict, Optional, Any
+from typing import Dict, Optional
+
 from smartdialer.domain.exceptions import SmartDialerError
 from smartdialer.infrastructure.providers.base import ITelecomProvider
 

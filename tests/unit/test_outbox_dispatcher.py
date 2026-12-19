@@ -1,23 +1,20 @@
 """Unit tests for OutboxDispatcherService execution, error handling, and recovery."""
 import asyncio
-from datetime import datetime, timezone, timedelta
+
 import pytest
-from sqlalchemy import select, func, update
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from smartdialer.application.allocation import CallAllocator
 from smartdialer.domain.enums import (
     AgentStatus,
     BorrowerStatus,
     CallStatus,
     OutboxStatus,
-    ACTIVE_CALL_STATUSES,
 )
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, OutboxEvent
-from smartdialer.application.allocation import CallAllocator
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign, OutboxEvent
 from smartdialer.infrastructure.providers.base import (
     InitiateCallRequest,
-    ProviderSubmissionOutcome,
-    ProviderCancellationOutcome,
 )
 from smartdialer.infrastructure.providers.mock_provider_a import MockProviderA
 from smartdialer.infrastructure.providers.mock_provider_b import MockProviderB
@@ -28,7 +25,6 @@ from smartdialer.infrastructure.recovery.circuit_breaker import (
 )
 from smartdialer.infrastructure.workers.outbox_dispatcher import (
     OutboxDispatcherService,
-    DispatchResult,
 )
 
 
@@ -334,7 +330,7 @@ async def test_provider_latency_does_not_hold_database_connection(
     no database connection or transaction is checked out or held open.
     """
     allocator = CallAllocator(session_factory=session_factory)
-    alloc_res = await allocator.allocate(campaign_id=sample_campaign.id)
+    await allocator.allocate(campaign_id=sample_campaign.id)
 
     db_in_use_during_provider_call = False
 

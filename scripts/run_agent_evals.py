@@ -1,7 +1,7 @@
 """CLI runner executing the deterministic golden-scenario evaluation suite."""
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -9,9 +9,9 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from smartdialer.agentic.guardrails import sanitize_untrusted_text, validate_and_enforce_guardrails
-from smartdialer.agentic.llm_client import build_deterministic_report
-from tests.evals.golden_scenarios import RISK_ORDER, get_golden_scenarios
+from smartdialer.agentic.guardrails import sanitize_untrusted_text, validate_and_enforce_guardrails  # noqa: E402
+from smartdialer.agentic.llm_client import build_deterministic_report  # noqa: E402
+from tests.evals.golden_scenarios import RISK_ORDER, get_golden_scenarios  # noqa: E402
 
 
 def run_evals() -> dict:

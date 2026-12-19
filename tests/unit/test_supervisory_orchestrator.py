@@ -1,24 +1,24 @@
 """Unit tests for SupervisoryOrchestrator execution, failure isolation, and concurrency."""
 import asyncio
 from datetime import datetime, timezone
-import pytest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
 
-from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
+import pytest
+
 from smartdialer.application.supervision.alerts.alert_sink import InMemoryAlertSink
-from smartdialer.application.supervision.alerts.models import AlertSeverity, AnomalyType
-from smartdialer.application.supervision.models import SupervisoryStatus, SupervisoryResult, Finding
+from smartdialer.application.supervision.models import SupervisoryResult, SupervisoryStatus
+from smartdialer.application.supervision.orchestrator import SupervisoryOrchestrator
 from smartdialer.application.supervision.telemetry import (
-    ReadOnlyTelemetryService,
-    TelemetrySnapshot,
-    CampaignTelemetrySnapshot,
     AgentTelemetrySnapshot,
     CallTelemetrySnapshot,
-    PacingTelemetrySnapshot,
-    SafetyTelemetrySnapshot,
-    ProviderStatsSnapshot,
+    CampaignTelemetrySnapshot,
     EventProcessingTelemetrySnapshot,
+    PacingTelemetrySnapshot,
+    ProviderStatsSnapshot,
+    ReadOnlyTelemetryService,
     ReconciliationTelemetrySnapshot,
+    SafetyTelemetrySnapshot,
+    TelemetrySnapshot,
 )
 
 

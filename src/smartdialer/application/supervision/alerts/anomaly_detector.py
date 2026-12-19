@@ -1,11 +1,11 @@
 """Deterministic anomaly detection engine evaluating operational telemetry."""
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 
 from smartdialer.application.supervision.alerts.models import (
+    AlertSeverity,
     AnomalyAlert,
     AnomalyType,
-    AlertSeverity,
 )
 from smartdialer.application.supervision.telemetry import TelemetrySnapshot
 

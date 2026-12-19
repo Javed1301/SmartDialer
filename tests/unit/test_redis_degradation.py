@@ -1,5 +1,4 @@
 """Unit tests verifying graceful degradation when Redis is unreachable."""
-from datetime import datetime, timezone
 
 import pytest
 import pytest_asyncio

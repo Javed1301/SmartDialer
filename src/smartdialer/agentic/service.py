@@ -3,8 +3,8 @@ import asyncio
 import json
 import logging
 import time
-from typing import Any, Dict, Optional
 import uuid
+from typing import Dict, Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker

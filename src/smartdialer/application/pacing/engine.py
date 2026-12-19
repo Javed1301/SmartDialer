@@ -1,15 +1,15 @@
 """Predictive Pacing Engine implementing the turnover formula and EWMA-based capacity estimation."""
-from datetime import datetime, timezone
 import math
-from typing import Optional, List, Dict, Any
 import uuid
+from datetime import datetime, timezone
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.application.pacing.models import (
-    PacingTelemetry,
     PacingCalculationBreakdown,
     PacingProposal,
+    PacingTelemetry,
 )
 from smartdialer.domain.models.pacing_decision import PacingDecisionRecord
 

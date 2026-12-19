@@ -1,8 +1,8 @@
 """Campaign management router."""
-from typing import List, Optional
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.api.dependencies import get_db_session

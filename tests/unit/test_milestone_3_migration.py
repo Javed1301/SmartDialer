@@ -1,10 +1,11 @@
 """Tests verifying Alembic migration 0002 compatibility across SQLite and PostgreSQL."""
 import os
 import tempfile
-import pytest
+
 from alembic.config import Config
+from sqlalchemy import create_engine, inspect, text
+
 from alembic import command
-from sqlalchemy import create_engine, text, inspect
 
 
 def test_migration_0002_upgrade_and_downgrade_sqlite():

@@ -1,14 +1,13 @@
 """Tests for deterministic event ordering and simulation reproducibility across seeds."""
-import asyncio
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from smartdialer.domain.enums import DialingMode
 from smartdialer.simulation.clock import SimulatedClock
-from smartdialer.simulation.event_queue import SimulationEventQueue
-from smartdialer.simulation.models import SimulationEvent, EventType, EventPriority
-from smartdialer.simulation.configuration import SimulationConfig
 from smartdialer.simulation.engine import DiscreteEventSimulationEngine
+from smartdialer.simulation.event_queue import SimulationEventQueue
+from smartdialer.simulation.models import EventPriority, EventType
 from smartdialer.simulation.scenarios import create_scenario_a_config
 
 
@@ -42,10 +41,10 @@ def test_event_queue_deterministic_ordering():
     t2 = datetime(2026, 1, 1, 9, 0, 5, tzinfo=timezone.utc)
 
     # Schedule items with same timestamp t1 but different priorities and submission orders
-    e1 = queue.schedule(EventType.PACING_EVALUATION, t1, priority=EventPriority.LOW, description="Low priority t1")
-    e2 = queue.schedule(EventType.WEBHOOK_DELIVERY, t1, priority=EventPriority.HIGH, description="High priority t1")
-    e3 = queue.schedule(EventType.AGENT_HEARTBEAT, t2, priority=EventPriority.BACKGROUND, description="Background t2")
-    e4 = queue.schedule(EventType.OUTBOX_DISPATCH, t1, priority=EventPriority.HIGH, description="High priority t1 second")
+    queue.schedule(EventType.PACING_EVALUATION, t1, priority=EventPriority.LOW, description="Low priority t1")
+    queue.schedule(EventType.WEBHOOK_DELIVERY, t1, priority=EventPriority.HIGH, description="High priority t1")
+    queue.schedule(EventType.AGENT_HEARTBEAT, t2, priority=EventPriority.BACKGROUND, description="Background t2")
+    queue.schedule(EventType.OUTBOX_DISPATCH, t1, priority=EventPriority.HIGH, description="High priority t1 second")
 
     assert len(queue) == 4
 

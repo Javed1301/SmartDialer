@@ -4,21 +4,21 @@ import os
 import sys
 import tempfile
 from datetime import datetime, timezone
+
 import pytest
 import pytest_asyncio
-from sqlalchemy import text, event
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 # Ensure src is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 
-from smartdialer.domain.models.base import Base
-from smartdialer.domain.models.campaign import Campaign
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CampaignStatus, DialingMode
 from smartdialer.domain.models.agent import Agent
+from smartdialer.domain.models.base import Base
 from smartdialer.domain.models.borrower import Borrower
-from smartdialer.domain.models.call import CallRecord
-from smartdialer.domain.enums import AgentStatus, CallStatus, DialingMode, CampaignStatus, BorrowerStatus
+from smartdialer.domain.models.campaign import Campaign
 
 
 @pytest.fixture(scope="session")

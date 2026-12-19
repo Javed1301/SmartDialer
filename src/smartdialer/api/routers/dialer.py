@@ -1,43 +1,42 @@
 """Dialer execution and monitoring router."""
-from datetime import datetime, timezone
 import logging
-from typing import Dict, Any, List
+from datetime import datetime, timezone
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.api.dependencies import (
+    get_call_allocator,
     get_db_session,
     get_drift_monitor,
     get_ml_predictor,
     get_pacing_engine,
     get_rate_limiter,
-    get_safety_controller,
-    get_call_allocator,
     get_recovery_service,
+    get_safety_controller,
 )
 from smartdialer.api.schemas.dialer import DialerRunRequest, DialerRunResponse, DialerStatusResponse
+from smartdialer.application.allocation.allocator import CallAllocator
+from smartdialer.application.pacing.engine import PredictivePacingEngine
+from smartdialer.application.pacing.models import PacingTelemetry
+from smartdialer.application.safety.controller import SafetyController
 from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
+from smartdialer.domain.enums import (
+    ACTIVE_CALL_STATUSES,
+    AgentStatus,
+    CallStatus,
+    CampaignStatus,
+    DialingMode,
+)
+from smartdialer.domain.models import Agent, CallRecord, Campaign
+from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
 from smartdialer.infrastructure.redis import RedisRateLimiter
 from smartdialer.metrics.registry import CALLS_ALLOCATED_TOTAL, DIALER_CYCLES_TOTAL
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 from smartdialer.ml.feedback import infer_campaign_features, log_ml_prediction
-from smartdialer.domain.enums import (
-    CampaignStatus,
-    AgentStatus,
-    CallStatus,
-    DialingMode,
-    SafetyDecisionType,
-    ACTIVE_CALL_STATUSES,
-)
-from smartdialer.domain.models import Campaign, Agent, CallRecord
-from smartdialer.application.pacing.engine import PredictivePacingEngine
-from smartdialer.application.pacing.models import PacingTelemetry
-from smartdialer.application.safety.controller import SafetyController
-from smartdialer.application.allocation.allocator import CallAllocator
-from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
 
 logger = logging.getLogger(__name__)
 
@@ -135,8 +134,8 @@ async def run_dialer_cycle(
     # Wire optional per-cycle overdial_multiplier strictly as an upper cap
     # on the advisory pacing proposal; SafetyController ALWAYS remains authoritative.
     if request.overdial_multiplier is not None:
-        from dataclasses import replace
         import math
+        from dataclasses import replace
 
         if request.overdial_multiplier < 1.0:
             raise HTTPException(

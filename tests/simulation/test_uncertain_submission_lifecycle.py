@@ -10,25 +10,18 @@ Invariants asserted:
 4. RecoveryService does NOT release agent merely from elapsed time.
 5. Only authoritative provider evidence (e.g. TERMINATED) permits resolution.
 """
-from datetime import datetime, timezone, timedelta
 import pytest
-from sqlalchemy import select
 
-from smartdialer.domain.models import Agent, Borrower, CallRecord, OutboxEvent, Campaign
 from smartdialer.domain.enums import (
     AgentStatus,
-    CallStatus,
     BorrowerStatus,
+    CallStatus,
     DialingMode,
-    CampaignStatus,
-    OutboxStatus,
 )
+from smartdialer.domain.models import Agent, Borrower, CallRecord
 from smartdialer.infrastructure.providers.base import (
     ProviderSubmissionOutcome,
-    ProviderCallStatus,
 )
-from smartdialer.simulation.clock import SimulatedClock
-from smartdialer.simulation.event_queue import SimulationEventQueue
 from smartdialer.simulation.configuration import SimulationConfig
 from smartdialer.simulation.engine import DiscreteEventSimulationEngine
 
@@ -112,7 +105,7 @@ async def test_uncertain_submission_quarantine_and_reconciliation_lifecycle():
     engine.clock.advance(75.0)
     later_now = engine.clock.now()
 
-    sweep_res = await engine.recovery_service.run_once(now=later_now)
+    await engine.recovery_service.run_once(now=later_now)
     
     # Invariant: Recovery does NOT release agent or borrower on timeout/outage!
     async with engine.session_factory() as session:

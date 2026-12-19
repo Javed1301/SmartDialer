@@ -1,18 +1,18 @@
 """Alert sink abstraction and idempotent persistence implementations."""
-from abc import ABC, abstractmethod
 import json
 import logging
-from typing import Any, Dict, List, Optional, Set, Tuple
+from abc import ABC, abstractmethod
 from datetime import datetime, timezone
+from typing import Dict, List, Optional, Tuple
 
-from sqlalchemy import select, update, and_
+from sqlalchemy import and_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.application.supervision.alerts.models import (
-    AnomalyAlert,
-    AnomalyType,
     AlertSeverity,
     AlertStatus,
+    AnomalyAlert,
+    AnomalyType,
 )
 from smartdialer.domain.models.supervision import SupervisoryAlertRecord
 

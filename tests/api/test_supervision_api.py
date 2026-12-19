@@ -1,11 +1,10 @@
 """API integration tests for read-only supervisory endpoints."""
 import pytest
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 
 from smartdialer.api.app import create_app
-from smartdialer.api.dependencies import set_container, AppContainer
-from smartdialer.application.supervision.alerts.models import AnomalyAlert, AnomalyType, AlertSeverity
+from smartdialer.api.dependencies import AppContainer, set_container
 from smartdialer.core.config import get_settings
 from smartdialer.core.security import UserRole, create_access_token
 

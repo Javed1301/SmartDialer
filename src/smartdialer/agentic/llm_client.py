@@ -1,8 +1,8 @@
 """Provider-agnostic LLM client supporting Gemini, OpenAI, Anthropic, and deterministic fallback."""
 import asyncio
-from dataclasses import dataclass
 import logging
 import time
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from smartdialer.agentic.state import InvestigationReport

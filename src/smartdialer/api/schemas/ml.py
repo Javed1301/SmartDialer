@@ -1,6 +1,6 @@
 """Pydantic response schemas for ML Insights and drift monitoring endpoints."""
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict
 

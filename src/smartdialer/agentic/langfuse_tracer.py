@@ -1,7 +1,7 @@
 """LangFuse observability wrapper with graceful no-op degradation."""
 import logging
-from typing import Any, Dict, Optional
 import uuid
+from typing import Any, Dict, Optional
 
 from smartdialer.core.config import Settings, get_settings
 

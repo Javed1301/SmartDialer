@@ -1,12 +1,13 @@
 """Unit tests for reservation lease expiration, reclamation sweeps, and renewal safety."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus
-from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord
 from smartdialer.application.allocation import CallAllocator
+from smartdialer.domain.enums import AgentStatus, BorrowerStatus, CallStatus
+from smartdialer.domain.models import Agent, Borrower, CallRecord, Campaign
 
 
 @pytest.mark.asyncio

@@ -1,11 +1,11 @@
 """Atomic Call + Agent Claim Service ensuring all-or-nothing CAS invariants and safe non-premature cancellation."""
-from dataclasses import dataclass
-from datetime import datetime, timezone, timedelta
-from typing import Optional, Callable, Awaitable
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Awaitable, Callable, Optional
 
-from sqlalchemy import update, select, func
-from sqlalchemy.exc import OperationalError, IntegrityError
+from sqlalchemy import func, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from smartdialer.domain.enums import AgentStatus, CallStatus, CancellationOutcome

@@ -1,21 +1,10 @@
 """Bounded supervisory execution and orchestration layer."""
 import asyncio
-from datetime import datetime, timezone
 import logging
-from typing import Dict, List, Optional
 import uuid
+from datetime import datetime, timezone
+from typing import Dict, List, Optional
 
-from smartdialer.application.supervision.base import ISupervisoryAgent
-from smartdialer.application.supervision.models import (
-    ConsolidatedSupervisoryReport,
-    SupervisoryResult,
-    SupervisoryStatus,
-    Finding,
-)
-from smartdialer.application.supervision.alerts.models import AlertSeverity, AnomalyAlert
-from smartdialer.application.supervision.alerts.anomaly_detector import AnomalyDetector
-from smartdialer.application.supervision.alerts.alert_sink import IAlertSink
-from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService, TelemetrySnapshot
 from smartdialer.application.supervision.agents import (
     CampaignSupervisorAgent,
     PacingAnalystAgent,
@@ -23,6 +12,17 @@ from smartdialer.application.supervision.agents import (
     ReconciliationAgent,
     SafetyAuditAgent,
 )
+from smartdialer.application.supervision.alerts.alert_sink import IAlertSink
+from smartdialer.application.supervision.alerts.anomaly_detector import AnomalyDetector
+from smartdialer.application.supervision.alerts.models import AlertSeverity, AnomalyAlert
+from smartdialer.application.supervision.base import ISupervisoryAgent
+from smartdialer.application.supervision.models import (
+    ConsolidatedSupervisoryReport,
+    Finding,
+    SupervisoryResult,
+    SupervisoryStatus,
+)
+from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryService, TelemetrySnapshot
 
 logger = logging.getLogger(__name__)
 

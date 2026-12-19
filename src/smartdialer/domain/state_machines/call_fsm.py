@@ -1,12 +1,12 @@
 """Call Finite State Machine with explicit transition graphs, ordinal rank protection, and terminal state immutability."""
 from dataclasses import dataclass
-from typing import Dict, Set, Optional
+from typing import Dict, Optional, Set
 
-from smartdialer.domain.enums import CallStatus, TERMINAL_CALL_STATUSES
+from smartdialer.domain.enums import CallStatus
 from smartdialer.domain.exceptions import (
     InvalidStateTransitionError,
-    TerminalStateError,
     OutOfOrderEventError,
+    TerminalStateError,
 )
 from smartdialer.domain.models.call import CallRecord
 
