@@ -31,6 +31,7 @@ from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedu
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 from smartdialer.agentic.service import AgenticInvestigationService
+from smartdialer.application.approvals import ApprovalQueueService
 
 
 class AppContainer:
@@ -118,6 +119,12 @@ class AppContainer:
             ml_predictor=self.ml_predictor,
             drift_monitor=self.drift_monitor,
             settings=settings,
+        )
+
+        # Human-in-the-Loop Approval Queue
+        self.approval_service = ApprovalQueueService(
+            session_factory=self.session_factory,
+            tracer=self.agentic_service.tracer,
         )
 
 
@@ -215,3 +222,7 @@ def get_drift_monitor() -> DriftMonitor:
 
 def get_agentic_service() -> AgenticInvestigationService:
     return get_container().agentic_service
+
+
+def get_approval_service() -> ApprovalQueueService:
+    return get_container().approval_service

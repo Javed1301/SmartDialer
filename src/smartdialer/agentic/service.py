@@ -19,6 +19,7 @@ from smartdialer.application.supervision.telemetry import ReadOnlyTelemetryServi
 from smartdialer.core.config import Settings, get_settings
 from smartdialer.domain.enums import CampaignStatus
 from smartdialer.domain.models import AgentInvestigationRecord, ApprovalRequestRecord, Campaign
+from smartdialer.infrastructure.notifications import SlackNotifier
 from smartdialer.metrics.registry import AGENT_LATENCY_SECONDS, AGENT_RUNS_TOTAL, WORKER_UP
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 
@@ -51,6 +52,7 @@ class AgenticInvestigationService:
         self.llm_client = llm_client or AgentLLMClient(self.settings)
         self.checkpointer = AgentCheckpointStore(session_factory)
         self.tracer = tracer or LangfuseTracer(self.settings)
+        self.slack_notifier = SlackNotifier(self.settings)
         self._locks: Dict[Optional[int], asyncio.Lock] = {}
         self._running: bool = False
         self._task: Optional[asyncio.Task[None]] = None
@@ -167,6 +169,16 @@ class AgenticInvestigationService:
 
                 await session.commit()
                 await session.refresh(record)
+
+            if disposition == "ESCALATED_HITL":
+                await self.slack_notifier.notify_escalation(
+                    approval_id=approval_id,
+                    investigation_id=investigation_id,
+                    campaign_id=campaign_id,
+                    risk_level=risk_level,
+                    action_type=str(report.get("action_type", "ACKNOWLEDGE_ALERT")),
+                    summary=record.summary,
+                )
 
             return record
 
