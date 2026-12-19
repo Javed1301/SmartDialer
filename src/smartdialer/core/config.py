@@ -83,9 +83,13 @@ class Settings(BaseSettings):
 
     # Future integrations (Days 3–5)
     ml_model_path: str = "models/answer_prob_v1.joblib"
-    llm_provider: str = "deterministic"
+    llm_provider: str = "deterministic"  # deterministic | gemini | openai | anthropic
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
     openai_api_key: str = ""
+    openai_model: str = "gpt-4o-mini"
     anthropic_api_key: str = ""
+    anthropic_model: str = "claude-3-5-sonnet-latest"
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = "https://cloud.langfuse.com"

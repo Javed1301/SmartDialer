@@ -51,12 +51,18 @@ async def run_worker() -> None:
             interval_seconds=settings.scheduler_interval_seconds
         )
 
+    if settings.enable_agent_sweep:
+        await container.agentic_service.start(
+            interval_seconds=settings.agent_sweep_interval_seconds
+        )
+
     try:
         await stop_event.wait()
     except (KeyboardInterrupt, asyncio.CancelledError):
         pass
     finally:
         logger.info("Shutting down SmartDialer worker services...")
+        await container.agentic_service.stop()
         await container.campaign_scheduler.stop()
         await container.outbox_dispatcher.stop()
         await container.recovery_service.stop()

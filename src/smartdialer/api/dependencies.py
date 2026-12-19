@@ -30,6 +30,7 @@ from smartdialer.infrastructure.redis import (
 from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
+from smartdialer.agentic.service import AgenticInvestigationService
 
 
 class AppContainer:
@@ -107,6 +108,16 @@ class AppContainer:
         self.supervisory_orchestrator = SupervisoryOrchestrator(
             telemetry_service=self.read_only_telemetry,
             alert_sink=self.alert_sink,
+        )
+
+        # Agentic AI Investigation Service (LangGraph + LangFuse + deterministic fallback)
+        self.agentic_service = AgenticInvestigationService(
+            session_factory=self.session_factory,
+            telemetry_service=self.read_only_telemetry,
+            supervisory_orchestrator=self.supervisory_orchestrator,
+            ml_predictor=self.ml_predictor,
+            drift_monitor=self.drift_monitor,
+            settings=settings,
         )
 
 
@@ -200,3 +211,7 @@ def get_ml_predictor() -> AnswerProbabilityPredictor:
 
 def get_drift_monitor() -> DriftMonitor:
     return get_container().drift_monitor
+
+
+def get_agentic_service() -> AgenticInvestigationService:
+    return get_container().agentic_service

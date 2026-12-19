@@ -8,6 +8,11 @@ from smartdialer.domain.models.safety_decision import SafetyDecisionRecord
 from smartdialer.domain.models.pacing_decision import PacingDecisionRecord
 from smartdialer.domain.models.supervision import SupervisoryAlertRecord
 from smartdialer.domain.models.ml import MLPredictionRecord, MLModelRunRecord
+from smartdialer.domain.models.agentic import (
+    AgentInvestigationRecord,
+    AgentCheckpointRecord,
+    ApprovalRequestRecord,
+)
 
 __all__ = [
     "Base",
@@ -25,4 +30,7 @@ __all__ = [
     "SupervisoryAlertRecord",
     "MLPredictionRecord",
     "MLModelRunRecord",
+    "AgentInvestigationRecord",
+    "AgentCheckpointRecord",
+    "ApprovalRequestRecord",
 ]

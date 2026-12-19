@@ -288,3 +288,19 @@ Introduce a `scikit-learn` ML pipeline (`smartdialer.ml`) as an **advisory proba
 
 ### Consequences
 - Zero train/serve skew, explicit synthetic data transparency, and guaranteed zero-downtime fallback to deterministic EWMA if ML degrades.
+
+---
+
+## ADR-014: Bounded LangGraph Investigator with Deterministic Fallback & Zero Dispatch Authority
+
+### Context
+Deterministic supervisory rules accurately flag threshold breaches, but operators still need synthesized root-cause narratives, cross-signal correlation (provider health + ML drift + reconciliation), and persistent context across sweeps — without ever granting an LLM permission to dispatch calls or mutate protected call/agent states.
+
+### Decision
+Implement a stateful **LangGraph** workflow (`smartdialer.agentic`) on top of the existing 5 `ISupervisoryAgent` classes:
+1. **Provider-Agnostic LLM + Fallback:** Supports Gemini (`langchain-google-genai`), OpenAI, and Anthropic with structured Pydantic outputs and automatic deterministic fallback when keys are absent or calls fail.
+2. **Read-Only Tooling & Guardrail Node:** Every `referenced_call_id` is verified against observed tool outputs (stripping hallucinations), PII is scrubbed, and `is_executable` is forced `False`.
+3. **80/20 Risk Routing & LangFuse:** `LOW` risk investigations auto-triage; `MEDIUM+` escalate to `approval_requests` (`PENDING`). Traces and human feedback scores flow to LangFuse (no-op when unconfigured).
+
+### Consequences
+- Continuous, observable, failure-isolated AI investigations that remain 100% testable in CI without external LLM or LangFuse credentials.

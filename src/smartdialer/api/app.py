@@ -10,6 +10,7 @@ from sqlalchemy import text
 
 from smartdialer.api.dependencies import get_container
 from smartdialer.api.routers import (
+    agentic,
     agents,
     auth,
     borrowers,
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     app.include_router(ml.router)
     app.include_router(webhooks.router)
     app.include_router(supervision.router)
+    app.include_router(agentic.router)
     app.include_router(console.router)
 
     @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])

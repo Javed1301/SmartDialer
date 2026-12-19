@@ -1,5 +1,6 @@
 """API routers package."""
 from smartdialer.api.routers import (
+    agentic,
     auth,
     campaigns,
     agents,
@@ -13,6 +14,7 @@ from smartdialer.api.routers import (
 )
 
 __all__ = [
+    "agentic",
     "auth",
     "campaigns",
     "agents",

@@ -109,6 +109,26 @@ ML_INFERENCE_LATENCY_SECONDS = Histogram(
     registry=METRICS_REGISTRY,
 )
 
+AGENT_RUNS_TOTAL = Counter(
+    "smartdialer_agent_runs_total",
+    "Total LangGraph investigation runs by mode and disposition",
+    ["mode", "disposition"],
+    registry=METRICS_REGISTRY,
+)
+
+AGENT_GUARDRAIL_BLOCKS_TOTAL = Counter(
+    "smartdialer_agent_guardrail_blocks_total",
+    "Total guardrail violations caught and sanitized in agent outputs",
+    registry=METRICS_REGISTRY,
+)
+
+AGENT_LATENCY_SECONDS = Histogram(
+    "smartdialer_agent_latency_seconds",
+    "LangGraph investigation end-to-end latency in seconds",
+    buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.5, 5.0, 10.0, 20.0),
+    registry=METRICS_REGISTRY,
+)
+
 
 def render_metrics() -> tuple[bytes, str]:
     """Serialize all SmartDialer Prometheus metrics."""
