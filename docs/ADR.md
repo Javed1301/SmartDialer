@@ -304,3 +304,18 @@ Implement a stateful **LangGraph** workflow (`smartdialer.agentic`) on top of th
 
 ### Consequences
 - Continuous, observable, failure-isolated AI investigations that remain 100% testable in CI without external LLM or LangFuse credentials.
+
+---
+
+## ADR-015: 4-Job GitHub Actions CI & Split API/Worker Production Topology
+
+### Context
+Running background outbox/recovery loops inside API web workers causes duplicate polling and unpredictable scaling. Additionally, mock/SQLite-only CI hides PostgreSQL partial unique index, `SKIP LOCKED`, and Redis Lua/ZSET integration bugs.
+
+### Decision
+1. **Split Process Runtime (`RUN_WORKERS_IN_API=false`):** `api` serves FastAPI HTTP/metrics/auth; `worker` runs `python -m smartdialer.worker` independently for outbox dispatch, recovery fencing, and agent sweeps. Both share the same non-root `Dockerfile`.
+2. **4-Job CI Pipeline (`.github/workflows/ci.yml`):** Run `backend-lint-and-unit` (`ruff`, 350 pytest, 13 agent evals), `backend-integration` (live `postgres:16-alpine` + `redis:7-alpine`, Alembic migrations, 20 integration tests), `frontend` (`tsc --noEmit`, Vitest, Vite build), and `docker-build` on every push/PR to `main`.
+3. **Production Secret Guard (`docker-compose.prod.yml`):** Fail fast via `Settings.validate_production_secrets()` when `APP_ENV=production` has dev passwords, short JWT secrets, or wildcard CORS.
+
+### Consequences
+- Every commit to `main` is verified against real PostgreSQL 16, Redis 7, and container builds, and production deploys enforce non-default secrets.

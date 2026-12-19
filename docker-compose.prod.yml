@@ -1,0 +1,55 @@
+# Production Docker Compose override:
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Requires all production secrets to be exported or set in .env (no dev defaults allowed).
+
+services:
+  postgres:
+    restart: unless-stopped
+    ports: []  # Internal network only in production
+
+  redis:
+    restart: unless-stopped
+    ports: []  # Internal network only in production
+
+  api:
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      LOG_FORMAT: json
+      RUN_WORKERS_IN_API: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in production}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set in production}
+      SUPERVISOR_PASSWORD: ${SUPERVISOR_PASSWORD:?SUPERVISOR_PASSWORD must be set in production}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?VIEWER_PASSWORD must be set in production}
+      WEBHOOK_SECRET_MOCK_A: ${WEBHOOK_SECRET_MOCK_A:?WEBHOOK_SECRET_MOCK_A must be set}
+      WEBHOOK_SECRET_MOCK_B: ${WEBHOOK_SECRET_MOCK_B:?WEBHOOK_SECRET_MOCK_B must be set}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set (explicit origins, no wildcard)}
+      LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+
+  worker:
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      LOG_FORMAT: json
+      RUN_WORKERS_IN_API: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in production}
+      WEBHOOK_SECRET_MOCK_A: ${WEBHOOK_SECRET_MOCK_A:?WEBHOOK_SECRET_MOCK_A must be set}
+      WEBHOOK_SECRET_MOCK_B: ${WEBHOOK_SECRET_MOCK_B:?WEBHOOK_SECRET_MOCK_B must be set}
+      LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+
+  frontend:
+    restart: unless-stopped
