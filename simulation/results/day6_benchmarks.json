@@ -1,0 +1,35 @@
+{
+  "environment": "local_docker_postgres16_redis7_on_windows_host",
+  "disclaimer": "Local benchmark measurements (not a production SLA).",
+  "presence_lookup_db_vs_redis": [
+    {
+      "agents": 100,
+      "postgres_mean_ms": 24.942,
+      "postgres_p95_ms": 30.094,
+      "redis_mean_ms": 1.625,
+      "redis_p95_ms": 2.269,
+      "speedup_p95_x": 13.26
+    },
+    {
+      "agents": 1000,
+      "postgres_mean_ms": 24.292,
+      "postgres_p95_ms": 26.586,
+      "redis_mean_ms": 7.481,
+      "redis_p95_ms": 9.579,
+      "speedup_p95_x": 2.78
+    },
+    {
+      "agents": 5000,
+      "postgres_mean_ms": 24.672,
+      "postgres_p95_ms": 27.689,
+      "redis_mean_ms": 31.552,
+      "redis_p95_ms": 34.626,
+      "speedup_p95_x": 0.8
+    }
+  ],
+  "ml_single_inference_ms": {
+    "samples": 100,
+    "mean_ms": 6.751,
+    "p95_ms": 7.279
+  }
+}

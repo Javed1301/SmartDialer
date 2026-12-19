@@ -184,3 +184,38 @@ Get-Content simulation/results/load_benchmark.json | ConvertFrom-Json
 python -m pytest tests/simulation/ -v
 ```
 All 78 simulation assertions will execute and pass, verifying event order determinism, orphan prevention, and fault tolerance.
+
+---
+
+## 7. Day 6 Live Infrastructure Benchmarks (Local Docker Measurement)
+
+> [!NOTE]
+> **Honest Measurement Disclaimer:** All measurements below were captured on a local Windows host against Dockerized **PostgreSQL 16 (`postgres:16-alpine`)**, **Redis 7 (`redis:7-alpine`)**, and the **FastAPI API container** (`scripts/benchmark_redis_vs_db.py`, saved to `simulation/results/day6_benchmarks.json`). These are **local Docker measurements, not a production SLA**.
+
+### 7.1 Agent Presence Lookup: PostgreSQL `COUNT(*)` vs. Redis `SMEMBERS` + `MGET`
+
+| Active Agent Pool | PostgreSQL Mean (ms) | PostgreSQL p95 (ms) | Redis Mean (ms) | Redis p95 (ms) | p95 Speedup |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **100 agents** | 24.942 ms | 30.094 ms | 1.625 ms | 2.269 ms | **13.26x** |
+| **1,000 agents** | 24.292 ms | 26.586 ms | 7.481 ms | 9.579 ms | **2.78x** |
+| **5,000 agents** | 24.672 ms | 27.689 ms | 31.552 ms | 34.626 ms | **0.80x** |
+
+**Bottleneck Analysis (5,000-Agent Crossover):**
+- At 100–1,000 agents, Redis presence lookup is **2.78x–13.26x faster** at p95 than PostgreSQL `COUNT(*)`.
+- At **5,000 agents**, the current `RedisAgentPresence` implementation (`SMEMBERS` + `MGET` over `N` keys) performs $O(N)$ serialization/round-trip work in Python and reaches `34.626 ms` p95 vs PostgreSQL's `27.689 ms` p95.
+- **Remediation Path:** As noted in Section 5.3, migrating `RedisAgentPresence` from `SMEMBERS` + `MGET` to a **Redis Sorted Set (`ZADD` / `ZCOUNT` by heartbeat expiry timestamp)** reduces campaign capacity counting to $O(\log N)$ on the Redis server regardless of pool size.
+
+### 7.2 ML Inference & Local API Health Latency
+
+| Component | Samples | Mean Latency | p95 Latency |
+| :--- | :--- | :--- | :--- |
+| **ML Single Prediction (`AnswerProbabilityPredictor.predict`)** | 100 | `6.751 ms` | `7.279 ms` |
+| **FastAPI `GET /health` (Docker Container)** | 50 (`200 OK`) | `1.90 ms` | `2.19 ms` |
+
+Reproduce the Redis vs PostgreSQL and ML inference benchmark locally (with Docker Postgres 16 + Redis 7 running):
+```powershell
+$env:PYTHONPATH="src"
+$env:POSTGRES_TEST_URL="postgresql+asyncpg://postgres:postgres@localhost:5432/smartdialer_test"
+$env:REDIS_TEST_URL="redis://localhost:6379/15"
+python scripts\benchmark_redis_vs_db.py
+```
