@@ -21,6 +21,12 @@ from smartdialer.infrastructure.providers.mock_provider_b import MockProviderB
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry
 from smartdialer.infrastructure.recovery.circuit_breaker import CircuitBreakerRegistry
 from smartdialer.infrastructure.recovery.recovery_service import RecoveryService
+from smartdialer.infrastructure.redis import (
+    AgentPresenceStore,
+    RedisCache,
+    RedisClientManager,
+    RedisRateLimiter,
+)
 from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
 
@@ -51,6 +57,12 @@ class AppContainer:
 
         # Circuit Breaker Registry
         self.circuit_breaker_registry = CircuitBreakerRegistry()
+
+        # Redis Infrastructure (advisory presence, rate limiting, short-TTL cache)
+        self.redis_manager = RedisClientManager(redis_url=settings.redis_url)
+        self.agent_presence = AgentPresenceStore(self.redis_manager)
+        self.rate_limiter = RedisRateLimiter(self.redis_manager)
+        self.redis_cache = RedisCache(self.redis_manager)
 
         # Application Services
         self.lease_service = ReservationLeaseService(self.session_factory)
@@ -157,3 +169,19 @@ def get_alert_sink() -> IAlertSink:
 
 def get_read_only_telemetry() -> ReadOnlyTelemetryService:
     return get_container().read_only_telemetry
+
+
+def get_redis_manager() -> RedisClientManager:
+    return get_container().redis_manager
+
+
+def get_agent_presence() -> AgentPresenceStore:
+    return get_container().agent_presence
+
+
+def get_rate_limiter() -> RedisRateLimiter:
+    return get_container().rate_limiter
+
+
+def get_redis_cache() -> RedisCache:
+    return get_container().redis_cache

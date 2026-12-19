@@ -4,8 +4,11 @@ import logging
 import os
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import HTMLResponse, JSONResponse
+
+from smartdialer.api.dependencies import get_redis_cache
+from smartdialer.infrastructure.redis import RedisCache
 
 logger = logging.getLogger(__name__)
 
@@ -121,13 +124,21 @@ async def list_simulation_benchmarks() -> Dict[str, Any]:
     summary="Get precomputed simulation benchmark results",
     description="Retrieves precomputed JSON benchmark artifact for a scenario.",
 )
-async def get_simulation_benchmark(benchmark_id: str) -> Dict[str, Any]:
-    """Retrieve precomputed simulation results by benchmark ID."""
+async def get_simulation_benchmark(
+    benchmark_id: str,
+    cache: RedisCache = Depends(get_redis_cache),
+) -> Dict[str, Any]:
+    """Retrieve precomputed simulation results by benchmark ID (short-TTL Redis cached)."""
     if benchmark_id not in ALLOWED_BENCHMARKS:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Unknown benchmark '{benchmark_id}'. Allowed: {list(ALLOWED_BENCHMARKS.keys())}",
         )
+
+    cache_key = f"sim_benchmark:{benchmark_id}"
+    cached = await cache.get_json(cache_key, namespace="simulation")
+    if cached is not None:
+        return cached
 
     filename = ALLOWED_BENCHMARKS[benchmark_id]
     filepath = os.path.join(SIMULATION_RESULTS_DIR, filename)
@@ -148,10 +159,12 @@ async def get_simulation_benchmark(benchmark_id: str) -> Dict[str, Any]:
             detail=f"Failed to read benchmark artifact '{filename}'.",
         )
 
-    return {
+    payload = {
         "benchmark_id": benchmark_id,
         "filename": filename,
         "is_precomputed_simulation": True,
         "disclaimer": "PRECOMPUTED SYNTHETIC SIMULATION BENCHMARK — SEPARATE FROM LIVE CALL ENGINE",
         "results": data,
     }
+    await cache.set_json(cache_key, payload, ttl_seconds=60)
+    return payload

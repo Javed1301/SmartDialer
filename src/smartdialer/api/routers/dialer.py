@@ -10,12 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from smartdialer.api.dependencies import (
     get_db_session,
     get_pacing_engine,
+    get_rate_limiter,
     get_safety_controller,
     get_call_allocator,
     get_recovery_service,
 )
 from smartdialer.api.schemas.dialer import DialerRunRequest, DialerRunResponse, DialerStatusResponse
+from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
+from smartdialer.infrastructure.redis import RedisRateLimiter
 from smartdialer.metrics.registry import CALLS_ALLOCATED_TOTAL, DIALER_CYCLES_TOTAL
 from smartdialer.domain.enums import (
     CampaignStatus,
@@ -47,12 +50,27 @@ async def run_dialer_cycle(
     pacing_engine: PredictivePacingEngine = Depends(get_pacing_engine),
     safety_controller: SafetyController = Depends(get_safety_controller),
     call_allocator: CallAllocator = Depends(get_call_allocator),
-    _user: AuthenticatedUser = Depends(_WRITE_ROLES),
+    rate_limiter: RedisRateLimiter = Depends(get_rate_limiter),
+    settings: Settings = Depends(get_settings),
+    user: AuthenticatedUser = Depends(_WRITE_ROLES),
 ) -> DialerRunResponse:
     """
     Execute a single dialing cycle:
     Pacing Proposal -> Independent Safety Gate -> Atomic Allocation.
     """
+    if settings.rate_limit_enabled:
+        rl = await rate_limiter.check(
+            route="dialer_run",
+            client_key=f"{user.username}:camp_{request.campaign_id}",
+            limit=settings.rate_limit_dialer_per_minute,
+            window_seconds=60,
+        )
+        if not rl.allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Rate limit exceeded for dialer cycle execution.",
+                headers={"Retry-After": str(rl.retry_after_seconds)},
+            )
     now = datetime.now(timezone.utc)
 
     # 1. Verify Campaign

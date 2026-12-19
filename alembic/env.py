@@ -49,6 +49,19 @@ def do_run_migrations(connection: Connection) -> None:
     is_sqlite = connection.dialect.name == "sqlite"
     if is_sqlite:
         connection.execute(text("PRAGMA foreign_keys=ON;"))
+    elif connection.dialect.name == "postgresql":
+        # Existing revisions 0003/0004 exceed Alembic's default VARCHAR(32) version_num length
+        connection.execute(
+            text(
+                "CREATE TABLE IF NOT EXISTS alembic_version ("
+                "version_num VARCHAR(128) NOT NULL, "
+                "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+            )
+        )
+        connection.execute(
+            text("ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR(128)")
+        )
+        connection.commit()
 
     context.configure(
         connection=connection,

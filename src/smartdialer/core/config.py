@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Persistence & Redis
     database_url: str = "sqlite+aiosqlite:///./smartdialer.db"
     redis_url: str = "redis://localhost:6379/0"
+    rate_limit_enabled: bool = True
+    rate_limit_dialer_per_minute: int = 60
+    rate_limit_webhook_per_minute: int = 600
 
     # CORS (comma-separated list)
     cors_origins: str = (

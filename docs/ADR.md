@@ -241,3 +241,34 @@ Under no circumstances may a remote telecom carrier API call occur within an act
 
 ### Consequences
 Database transactions commit in $< 5\text{ms}$. Carrier network slowdowns have zero impact on database throughput or connection pool availability.
+
+---
+
+## ADR-011: Redis 7 as Advisory Presence & Rate-Limiting Layer (PostgreSQL Remains Authoritative)
+
+### Context
+Querying live agent availability and heartbeat freshness across thousands of agents in PostgreSQL incurs $O(N)$ table/index scans on every pacing tick. Simultaneously, endpoints such as `POST /api/dialer/run` and carrier webhook ingestion benefit from fast distributed rate limiting and short-TTL caching. However, introducing Redis as a single point of truth for safety decisions would create split-brain and stale-cache overdial risks.
+
+### Decision
+Introduce Redis 7 (`smartdialer.infrastructure.redis`) strictly as an **advisory performance and protection layer**:
+1. **`AgentPresenceStore`:** Maintains per-campaign heartbeat `ZSET`s and `AVAILABLE` `SET`s for $O(\log N)$ fresh-agent lookups, with automatic PostgreSQL fallback when Redis is unavailable or unpopulated.
+2. **`RedisRateLimiter` & `RedisCache`:** Fixed-window atomic counters (failing open on Redis outage) and short-TTL JSON caches with fast-fail `0.5s` socket timeouts.
+3. **Authoritative Safety Boundary:** `SafetyController.build_authoritative_state()` **always** queries PostgreSQL directly before authorizing any call batch.
+
+### Consequences
+- Pacing and presence queries scale cleanly while Redis outages degrade `/health/ready` to `200 DEGRADED` without stopping safe dialing or weakening any safety invariant.
+
+---
+
+## ADR-012: Independent API and Background Worker Processes
+
+### Context
+Running background outbox dispatch, recovery sweeps, and campaign scheduling inside the ASGI API process ties worker scaling to HTTP request replicas and risks duplicate background loops when horizontally scaling the API.
+
+### Decision
+Separate the runtime into two independent processes sharing the same multi-stage `python:3.12-slim` Docker image:
+1. **API Process (`uvicorn smartdialer.main:app`):** Handles HTTP requests, auth/RBAC, webhook ingestion, and Prometheus `/metrics` (`RUN_WORKERS_IN_API=false` in Compose/production).
+2. **Worker Process (`python -m smartdialer.worker`):** Runs `OutboxDispatcherService`, `RecoveryService`, and optional `CampaignSchedulerService` with graceful `SIGINT`/`SIGTERM` shutdown.
+
+### Consequences
+- API and worker tiers scale and restart independently; transactional outbox leases and `SKIP LOCKED` allow safe multi-worker concurrency.

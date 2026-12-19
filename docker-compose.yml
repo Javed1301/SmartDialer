@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-smartdialer}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smartdialer}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-smartdialer}
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-smartdialer}
+      REDIS_URL: redis://redis:6379/0
+      RUN_WORKERS_IN_API: "false"
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-in-production-min-32-chars}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-admin}
+      SUPERVISOR_PASSWORD: ${SUPERVISOR_PASSWORD:-change-me-supervisor}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-change-me-viewer}
+      WEBHOOK_SECRET_MOCK_A: ${WEBHOOK_SECRET_MOCK_A:-secret-mock-a}
+      WEBHOOK_SECRET_MOCK_B: ${WEBHOOK_SECRET_MOCK_B:-secret-mock-b}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-smartdialer}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_CAMPAIGN_SCHEDULER: ${ENABLE_CAMPAIGN_SCHEDULER:-false}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-in-production-min-32-chars}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-admin}
+      SUPERVISOR_PASSWORD: ${SUPERVISOR_PASSWORD:-change-me-supervisor}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-change-me-viewer}
+      WEBHOOK_SECRET_MOCK_A: ${WEBHOOK_SECRET_MOCK_A:-secret-mock-a}
+      WEBHOOK_SECRET_MOCK_B: ${WEBHOOK_SECRET_MOCK_B:-secret-mock-b}
+    command: ["python", "-m", "smartdialer.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  redisdata:

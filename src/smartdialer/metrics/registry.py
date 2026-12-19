@@ -61,6 +61,34 @@ WORKER_UP = Gauge(
     registry=METRICS_REGISTRY,
 )
 
+REDIS_HITS_TOTAL = Counter(
+    "smartdialer_redis_hits_total",
+    "Total Redis cache/presence hits",
+    ["namespace"],
+    registry=METRICS_REGISTRY,
+)
+
+REDIS_MISSES_TOTAL = Counter(
+    "smartdialer_redis_misses_total",
+    "Total Redis cache/presence misses",
+    ["namespace"],
+    registry=METRICS_REGISTRY,
+)
+
+REDIS_ERRORS_TOTAL = Counter(
+    "smartdialer_redis_errors_total",
+    "Total Redis operation errors (gracefully degraded)",
+    ["operation"],
+    registry=METRICS_REGISTRY,
+)
+
+RATE_LIMIT_REJECTED_TOTAL = Counter(
+    "smartdialer_rate_limit_rejected_total",
+    "Total requests rejected by Redis rate limiter (HTTP 429)",
+    ["route"],
+    registry=METRICS_REGISTRY,
+)
+
 
 def render_metrics() -> tuple[bytes, str]:
     """Serialize all SmartDialer Prometheus metrics."""

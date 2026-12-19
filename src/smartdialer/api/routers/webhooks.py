@@ -6,10 +6,12 @@ from typing import Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import ValidationError
 
-from smartdialer.api.dependencies import get_provider_registry, get_event_processor
+from smartdialer.api.dependencies import get_provider_registry, get_event_processor, get_rate_limiter
 from smartdialer.api.schemas.webhook import WebhookEventPayload, WebhookIngestResponse
+from smartdialer.core.config import Settings, get_settings
 from smartdialer.metrics.registry import WEBHOOK_EVENTS_TOTAL
 from smartdialer.infrastructure.providers.registry import TelecomProviderRegistry, UnknownProviderError
+from smartdialer.infrastructure.redis import RedisRateLimiter
 from smartdialer.application.events.provider_event_processor import ProviderEventProcessor
 
 logger = logging.getLogger(__name__)
@@ -28,6 +30,8 @@ async def ingest_provider_event(
     request: Request,
     registry: TelecomProviderRegistry = Depends(get_provider_registry),
     processor: ProviderEventProcessor = Depends(get_event_processor),
+    rate_limiter: RedisRateLimiter = Depends(get_rate_limiter),
+    settings: Settings = Depends(get_settings),
 ) -> WebhookIngestResponse:
     """
     Ingest, authenticate, persist, and monotonically apply inbound carrier webhook events.
@@ -39,6 +43,21 @@ async def ingest_provider_event(
     4. Database unique constraint ensures idempotency. Duplicate deliveries are harmless.
     5. No slow provider calls are made inside the request handler.
     """
+    # 0. Rate limit per provider
+    if settings.rate_limit_enabled:
+        rl = await rate_limiter.check(
+            route="webhook_ingest",
+            client_key=name,
+            limit=settings.rate_limit_webhook_per_minute,
+            window_seconds=60,
+        )
+        if not rl.allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Webhook ingestion rate limit exceeded.",
+                headers={"Retry-After": str(rl.retry_after_seconds)},
+            )
+
     # 1. Resolve Provider
     try:
         provider = registry.get(name)

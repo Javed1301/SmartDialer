@@ -1,22 +1,24 @@
 """Agent management router."""
-from datetime import datetime, timezone
-from typing import List, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from smartdialer.api.dependencies import get_db_session
+from smartdialer.api.dependencies import get_agent_presence, get_db_session
 from smartdialer.api.schemas.agent import (
     AgentCreate,
     AgentResponse,
     AgentStatusUpdate,
     AgentHeartbeatResponse,
 )
+from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
 from smartdialer.domain.enums import AgentStatus, ACTIVE_CALL_STATUSES
 from smartdialer.domain.models import Agent, Campaign, CallRecord
 from smartdialer.domain.state_machines.agent_fsm import AgentStateMachine
+from smartdialer.infrastructure.redis import AgentPresenceStore
 
 router = APIRouter(prefix="/api/agents", tags=["Agents"])
 
@@ -34,6 +36,7 @@ PERMITTED_CLIENT_STATUSES = {
 async def create_agent(
     agent_in: AgentCreate,
     session: AsyncSession = Depends(get_db_session),
+    presence: AgentPresenceStore = Depends(get_agent_presence),
     _user: AuthenticatedUser = Depends(_WRITE_ROLES),
 ) -> Agent:
     """Register a new agent."""
@@ -59,6 +62,12 @@ async def create_agent(
     session.add(agent)
     await session.commit()
     await session.refresh(agent)
+    await presence.record_heartbeat(
+        campaign_id=agent.campaign_id,
+        agent_id=agent.id,
+        status=agent.status,
+        timestamp=agent.last_heartbeat_at,
+    )
     return agent
 
 
@@ -99,6 +108,7 @@ async def get_agent(
 async def update_heartbeat(
     agent_id: int,
     session: AsyncSession = Depends(get_db_session),
+    presence: AgentPresenceStore = Depends(get_agent_presence),
     _user: AuthenticatedUser = Depends(_WRITE_ROLES),
 ) -> AgentHeartbeatResponse:
     """Send agent heartbeat to renew freshness."""
@@ -112,6 +122,12 @@ async def update_heartbeat(
     agent.last_heartbeat_at = now
     agent.version += 1
     await session.commit()
+    await presence.record_heartbeat(
+        campaign_id=agent.campaign_id,
+        agent_id=agent.id,
+        status=agent.status,
+        timestamp=now,
+    )
     return AgentHeartbeatResponse(
         agent_id=agent.id,
         last_heartbeat_at=now,
@@ -124,6 +140,7 @@ async def set_agent_status(
     agent_id: int,
     status_in: AgentStatusUpdate,
     session: AsyncSession = Depends(get_db_session),
+    presence: AgentPresenceStore = Depends(get_agent_presence),
     _user: AuthenticatedUser = Depends(_WRITE_ROLES),
 ) -> Agent:
     """Update agent status with strict lifecycle safety and occupancy validation."""
@@ -177,4 +194,51 @@ async def set_agent_status(
     agent.version += 1
     await session.commit()
     await session.refresh(agent)
+    await presence.update_status(
+        campaign_id=agent.campaign_id,
+        agent_id=agent.id,
+        status=agent.status,
+    )
     return agent
+
+
+@router.get("/presence/{campaign_id}", status_code=status.HTTP_200_OK)
+async def get_campaign_agent_presence(
+    campaign_id: int,
+    session: AsyncSession = Depends(get_db_session),
+    presence: AgentPresenceStore = Depends(get_agent_presence),
+    settings: Settings = Depends(get_settings),
+    _user: AuthenticatedUser = Depends(_READ_ROLES),
+) -> Dict[str, Any]:
+    """Return fresh AVAILABLE agent count via Redis ZSET with automatic PostgreSQL fallback."""
+    now = datetime.now(timezone.utc)
+    timeout = settings.default_heartbeat_timeout_seconds
+    redis_count = await presence.count_fresh_available(
+        campaign_id=campaign_id,
+        heartbeat_timeout_seconds=timeout,
+        now=now,
+    )
+    if redis_count is not None:
+        return {
+            "campaign_id": campaign_id,
+            "fresh_available_agents": redis_count,
+            "source": "redis",
+            "heartbeat_timeout_seconds": timeout,
+        }
+
+    cutoff = now - timedelta(seconds=timeout)
+    db_count = (
+        await session.execute(
+            select(func.count(Agent.id)).where(
+                Agent.campaign_id == campaign_id,
+                Agent.status == AgentStatus.AVAILABLE.value,
+                Agent.last_heartbeat_at >= cutoff,
+            )
+        )
+    ).scalar_one()
+    return {
+        "campaign_id": campaign_id,
+        "fresh_available_agents": db_count,
+        "source": "database_fallback",
+        "heartbeat_timeout_seconds": timeout,
+    }

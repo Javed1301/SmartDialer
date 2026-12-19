@@ -61,6 +61,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await container.outbox_dispatcher.stop()
         await container.recovery_service.stop()
         WORKER_UP.labels(worker="recovery_service").set(0)
+    await container.redis_manager.close()
 
 
 def create_app() -> FastAPI:
@@ -110,9 +111,20 @@ def create_app() -> FastAPI:
             logger.error("Readiness DB probe failed: %s", exc)
             db_status = "error"
 
+        redis_ok = await container.redis_manager.ping()
+        redis_status = "ok" if redis_ok else "degraded"
+
+        if db_status != "ok":
+            overall = "NOT_READY"
+        elif redis_status != "ok":
+            overall = "DEGRADED"
+        else:
+            overall = "READY"
+
         payload = {
-            "status": "READY" if db_status == "ok" else "NOT_READY",
+            "status": overall,
             "database": db_status,
+            "redis": redis_status,
             "recovery_service_running": container.recovery_service.is_running,
             "outbox_dispatcher_running": container.outbox_dispatcher.is_running,
             "campaign_scheduler_running": container.campaign_scheduler.is_running,
