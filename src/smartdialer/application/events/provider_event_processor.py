@@ -20,6 +20,7 @@ from smartdialer.domain.enums import (
 )
 from smartdialer.domain.models import Agent, Borrower, Campaign, CallRecord, ProviderEventRecord
 from smartdialer.domain.state_machines.call_fsm import CallStateMachine, TransitionResult
+from smartdialer.ml.feedback import record_call_outcome
 
 logger = logging.getLogger(__name__)
 
@@ -550,6 +551,13 @@ class ProviderEventProcessor:
 
             if target_status in TERMINAL_CALL_STATUSES:
                 call.completed_at = current_time
+                was_answered = call.answered_at is not None or target_status == CallStatus.COMPLETED
+                await record_call_outcome(
+                    session=session,
+                    call_id=call.id,
+                    answered=was_answered,
+                    now=current_time,
+                )
 
             # Update associated Agent and Borrower entities
             await self._update_associated_entities(

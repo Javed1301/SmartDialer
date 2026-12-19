@@ -79,6 +79,8 @@ class PacingProposal:
     breakdown: PacingCalculationBreakdown
     telemetry_snapshot: Dict[str, Any]
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    prediction_source: str = "EWMA"
+    fallback_reason: Optional[str] = None
 
     @classmethod
     def create_conservative(

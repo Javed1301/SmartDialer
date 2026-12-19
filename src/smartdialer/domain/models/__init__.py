@@ -7,6 +7,7 @@ from smartdialer.domain.models.events import OutboxEvent, ProviderEventRecord
 from smartdialer.domain.models.safety_decision import SafetyDecisionRecord
 from smartdialer.domain.models.pacing_decision import PacingDecisionRecord
 from smartdialer.domain.models.supervision import SupervisoryAlertRecord
+from smartdialer.domain.models.ml import MLPredictionRecord, MLModelRunRecord
 
 __all__ = [
     "Base",
@@ -22,4 +23,6 @@ __all__ = [
     "SafetyDecisionRecord",
     "PacingDecisionRecord",
     "SupervisoryAlertRecord",
+    "MLPredictionRecord",
+    "MLModelRunRecord",
 ]

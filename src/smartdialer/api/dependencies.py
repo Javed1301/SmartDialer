@@ -29,6 +29,7 @@ from smartdialer.infrastructure.redis import (
 )
 from smartdialer.infrastructure.workers.campaign_scheduler import CampaignSchedulerService
 from smartdialer.infrastructure.workers.outbox_dispatcher import OutboxDispatcherService
+from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
 
 
 class AppContainer:
@@ -64,6 +65,10 @@ class AppContainer:
         self.rate_limiter = RedisRateLimiter(self.redis_manager)
         self.redis_cache = RedisCache(self.redis_manager)
 
+        # ML Predictor & Drift Monitor (advisory answer-probability estimation)
+        self.ml_predictor = AnswerProbabilityPredictor(model_path=settings.ml_model_path)
+        self.drift_monitor = DriftMonitor()
+
         # Application Services
         self.lease_service = ReservationLeaseService(self.session_factory)
         self.event_processor = ProviderEventProcessor(self.session_factory)
@@ -88,6 +93,8 @@ class AppContainer:
             pacing_engine=self.pacing_engine,
             safety_controller=self.safety_controller,
             call_allocator=self.call_allocator,
+            ml_predictor=self.ml_predictor,
+            drift_monitor=self.drift_monitor,
         )
 
         # Supervisory Layer (Advisory & Observational Only)
@@ -185,3 +192,11 @@ def get_rate_limiter() -> RedisRateLimiter:
 
 def get_redis_cache() -> RedisCache:
     return get_container().redis_cache
+
+
+def get_ml_predictor() -> AnswerProbabilityPredictor:
+    return get_container().ml_predictor
+
+
+def get_drift_monitor() -> DriftMonitor:
+    return get_container().drift_monitor

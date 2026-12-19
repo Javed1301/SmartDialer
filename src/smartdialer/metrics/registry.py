@@ -89,6 +89,26 @@ RATE_LIMIT_REJECTED_TOTAL = Counter(
     registry=METRICS_REGISTRY,
 )
 
+ML_PREDICTIONS_TOTAL = Counter(
+    "smartdialer_ml_predictions_total",
+    "Total ML answer-probability evaluations by effective source",
+    ["source"],
+    registry=METRICS_REGISTRY,
+)
+
+ML_DRIFT_ACTIVE = Gauge(
+    "smartdialer_ml_drift_active",
+    "Whether ML drift monitor has tripped EWMA fallback (1=drifted, 0=healthy)",
+    registry=METRICS_REGISTRY,
+)
+
+ML_INFERENCE_LATENCY_SECONDS = Histogram(
+    "smartdialer_ml_inference_latency_seconds",
+    "ML answer-probability inference latency in seconds",
+    buckets=(0.0005, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1),
+    registry=METRICS_REGISTRY,
+)
+
 
 def render_metrics() -> tuple[bytes, str]:
     """Serialize all SmartDialer Prometheus metrics."""

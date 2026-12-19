@@ -42,6 +42,9 @@ COPY --chown=appuser:appuser alembic ./alembic
 COPY --chown=appuser:appuser scripts ./scripts
 COPY --chown=appuser:appuser simulation ./simulation
 
+# Train deterministic synthetic ML model inside the container Python 3.12 environment
+RUN python scripts/train_ml_model.py
+
 USER appuser
 
 EXPOSE 8000

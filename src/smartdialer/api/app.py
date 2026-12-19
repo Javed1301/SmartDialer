@@ -17,6 +17,7 @@ from smartdialer.api.routers import (
     campaigns,
     console,
     dialer,
+    ml,
     supervision,
     webhooks,
 )
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
     app.include_router(borrowers.router)
     app.include_router(calls.router)
     app.include_router(dialer.router)
+    app.include_router(ml.router)
     app.include_router(webhooks.router)
     app.include_router(supervision.router)
     app.include_router(console.router)

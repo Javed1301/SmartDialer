@@ -272,3 +272,19 @@ Separate the runtime into two independent processes sharing the same multi-stage
 
 ### Consequences
 - API and worker tiers scale and restart independently; transactional outbox leases and `SKIP LOCKED` allow safe multi-worker concurrency.
+
+---
+
+## ADR-013: Calibrated ML Answer-Probability Prediction with Drift-Gated EWMA Fallback
+
+### Context
+Pure EWMA pacing adapts reactively after call outcomes arrive, but cannot incorporate temporal patterns (hour-of-day, day-of-week), attempt decay, cooldown spacing, or campaign segment differences ahead of time. Conversely, an uncalibrated or drifted ML model could overestimate or underestimate answer probabilities and trigger unsafe overdialing if allowed to bypass safety controls.
+
+### Decision
+Introduce a `scikit-learn` ML pipeline (`smartdialer.ml`) as an **advisory probability estimator** upstream of `PredictivePacingEngine`:
+1. **Chronological Training & Calibration:** Evaluate `LogisticRegression` vs. `CalibratedHistGradientBoosting` on a chronological split using ROC-AUC, Brier score, and Expected Calibration Error (ECE); persist the lowest-Brier artifact + schema hash (`is_synthetic_data: true` explicitly stamped).
+2. **Closed-Loop Feedback & Drift Gate:** Log predictions to `ml_predictions`, backfill `actual_answered` on terminal call events, and compute rolling Brier/calibration gap/PSI via `DriftMonitor`.
+3. **Automatic `EWMA_FALLBACK` & Non-Bypassable Gate:** Missing/corrupt artifacts, schema mismatches, runtime errors, or detected drift automatically fall back to `EWMAEstimator`. Outputs are clamped to `[0.01, 0.99]` and always gated by `SafetyController`.
+
+### Consequences
+- Zero train/serve skew, explicit synthetic data transparency, and guaranteed zero-downtime fallback to deterministic EWMA if ML degrades.

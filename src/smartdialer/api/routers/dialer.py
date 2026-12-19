@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from smartdialer.api.dependencies import (
     get_db_session,
+    get_drift_monitor,
+    get_ml_predictor,
     get_pacing_engine,
     get_rate_limiter,
     get_safety_controller,
@@ -20,6 +22,8 @@ from smartdialer.core.config import Settings, get_settings
 from smartdialer.core.security import AuthenticatedUser, UserRole, require_roles
 from smartdialer.infrastructure.redis import RedisRateLimiter
 from smartdialer.metrics.registry import CALLS_ALLOCATED_TOTAL, DIALER_CYCLES_TOTAL
+from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
+from smartdialer.ml.feedback import infer_campaign_features, log_ml_prediction
 from smartdialer.domain.enums import (
     CampaignStatus,
     AgentStatus,
@@ -51,6 +55,8 @@ async def run_dialer_cycle(
     safety_controller: SafetyController = Depends(get_safety_controller),
     call_allocator: CallAllocator = Depends(get_call_allocator),
     rate_limiter: RedisRateLimiter = Depends(get_rate_limiter),
+    ml_predictor: AnswerProbabilityPredictor = Depends(get_ml_predictor),
+    drift_monitor: DriftMonitor = Depends(get_drift_monitor),
     settings: Settings = Depends(get_settings),
     user: AuthenticatedUser = Depends(_WRITE_ROLES),
 ) -> DialerRunResponse:
@@ -94,16 +100,37 @@ async def run_dialer_cycle(
 
     total_active = state.ringing_calls + state.initiated_calls + state.connected_agents
 
+    # Evaluate ML answer probability (with drift-gated EWMA fallback)
+    drift = await drift_monitor.evaluate_drift(
+        session=session,
+        campaign_id=campaign.id,
+        metadata=ml_predictor.metadata,
+    )
+    ml_features = infer_campaign_features(campaign=campaign, now=now, ewma_answer_rate=0.20)
+    ml_pred = ml_predictor.predict(
+        features=ml_features,
+        ewma_answer_rate=0.20,
+        drift_detected=drift.is_drifted,
+        drift_reason=drift.reason,
+    )
+
     telemetry = PacingTelemetry(
         campaign_id=campaign.id,
         available_agents=state.available_agents,
         connected_agents=state.connected_agents,
         ringing_calls=state.ringing_calls,
         initiated_calls=state.initiated_calls,
+        ewma_answer_rate=ml_pred.effective_answer_rate,
         campaign_max_concurrent=campaign.max_concurrent_calls,
         target_abandonment_rate=campaign.target_abandonment_rate,
     )
     raw_proposal = pacing_engine.calculate_proposal(telemetry)
+    from dataclasses import replace
+    raw_proposal = replace(
+        raw_proposal,
+        prediction_source=ml_pred.used_source,
+        fallback_reason=ml_pred.fallback_reason,
+    )
 
     # Wire optional per-cycle overdial_multiplier strictly as an upper cap
     # on the advisory pacing proposal; SafetyController ALWAYS remains authoritative.
@@ -158,6 +185,13 @@ async def run_dialer_cycle(
     DIALER_CYCLES_TOTAL.labels(decision=safety_decision.decision.value).inc()
     if allocated_count > 0:
         CALLS_ALLOCATED_TOTAL.labels(campaign_id=str(campaign.id)).inc(allocated_count)
+
+    await log_ml_prediction(
+        session=session,
+        campaign_id=campaign.id,
+        result=ml_pred,
+        call_ids=allocated_call_ids,
+    )
 
     return DialerRunResponse(
         campaign_id=campaign.id,

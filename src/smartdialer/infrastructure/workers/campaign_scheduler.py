@@ -20,6 +20,8 @@ from smartdialer.metrics.registry import (
     SCHEDULER_TICKS_TOTAL,
     WORKER_UP,
 )
+from smartdialer.ml import AnswerProbabilityPredictor, DriftMonitor
+from smartdialer.ml.feedback import infer_campaign_features, log_ml_prediction
 
 logger = logging.getLogger(__name__)
 
@@ -40,11 +42,15 @@ class CampaignSchedulerService:
         pacing_engine: PredictivePacingEngine,
         safety_controller: SafetyController,
         call_allocator: CallAllocator,
+        ml_predictor: Optional[AnswerProbabilityPredictor] = None,
+        drift_monitor: Optional[DriftMonitor] = None,
     ):
         self.session_factory = session_factory
         self.pacing_engine = pacing_engine
         self.safety_controller = safety_controller
         self.call_allocator = call_allocator
+        self.ml_predictor = ml_predictor
+        self.drift_monitor = drift_monitor
         self._running: bool = False
         self._task: Optional[asyncio.Task[None]] = None
 
@@ -79,16 +85,45 @@ class CampaignSchedulerService:
                     )
                     total_active = state.ringing_calls + state.initiated_calls + state.connected_agents
 
+                    effective_ans_rate = 0.20
+                    ml_pred = None
+                    if self.ml_predictor is not None:
+                        is_drifted = False
+                        drift_reason = None
+                        if self.drift_monitor is not None:
+                            drift = await self.drift_monitor.evaluate_drift(
+                                session=session,
+                                campaign_id=campaign.id,
+                                metadata=self.ml_predictor.metadata,
+                            )
+                            is_drifted = drift.is_drifted
+                            drift_reason = drift.reason
+                        feats = infer_campaign_features(campaign=campaign, now=ts, ewma_answer_rate=0.20)
+                        ml_pred = self.ml_predictor.predict(
+                            features=feats,
+                            ewma_answer_rate=0.20,
+                            drift_detected=is_drifted,
+                            drift_reason=drift_reason,
+                        )
+                        effective_ans_rate = ml_pred.effective_answer_rate
+
                     telemetry = PacingTelemetry(
                         campaign_id=campaign.id,
                         available_agents=state.available_agents,
                         connected_agents=state.connected_agents,
                         ringing_calls=state.ringing_calls,
                         initiated_calls=state.initiated_calls,
+                        ewma_answer_rate=effective_ans_rate,
                         campaign_max_concurrent=campaign.max_concurrent_calls,
                         target_abandonment_rate=campaign.target_abandonment_rate,
                     )
                     proposal = self.pacing_engine.calculate_proposal(telemetry)
+                    if ml_pred is not None:
+                        proposal = replace(
+                            proposal,
+                            prediction_source=ml_pred.used_source,
+                            fallback_reason=ml_pred.fallback_reason,
+                        )
 
                     if campaign.dialing_mode == DialingMode.PROGRESSIVE.value:
                         headroom = max(0, campaign.max_concurrent_calls - total_active)
@@ -107,15 +142,27 @@ class CampaignSchedulerService:
 
                     DIALER_CYCLES_TOTAL.labels(decision=safety_decision.decision.value).inc()
 
+                    allocated_ids: List[int] = []
                     if safety_decision.is_authorized and safety_decision.approved_calls > 0:
                         results = await self.call_allocator.allocate_batch(
                             campaign_id=campaign.id,
                             count=safety_decision.approved_calls,
                             now=ts,
                         )
-                        allocated = sum(1 for r in results if getattr(r, "success", False))
-                        if allocated > 0:
-                            CALLS_ALLOCATED_TOTAL.labels(campaign_id=str(campaign.id)).inc(allocated)
+                        allocated_ids = [
+                            r.call_id for r in results
+                            if getattr(r, "success", False) and getattr(r, "call_id", None) is not None
+                        ]
+                        if allocated_ids:
+                            CALLS_ALLOCATED_TOTAL.labels(campaign_id=str(campaign.id)).inc(len(allocated_ids))
+
+                    if ml_pred is not None:
+                        await log_ml_prediction(
+                            session=session,
+                            campaign_id=campaign.id,
+                            result=ml_pred,
+                            call_ids=allocated_ids,
+                        )
 
                     processed.append(campaign.id)
                     SCHEDULER_TICKS_TOTAL.labels(status="ok").inc()

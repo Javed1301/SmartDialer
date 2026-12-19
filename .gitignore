@@ -51,3 +51,6 @@ Thumbs.db
 
 # Local reference PDFs (do not publish assignment PDF verbatim)
 Tech Assignment - Hiring 2026 (1).pdf
+
+# Trained binary model pickles (reproducibly generated via scripts/train_ml_model.py)
+models/*.joblib

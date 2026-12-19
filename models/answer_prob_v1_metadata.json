@@ -1,0 +1,183 @@
+{
+  "model_version": "answer_prob_v1",
+  "algorithm": "LogisticRegression",
+  "is_synthetic_data": true,
+  "dataset_note": "Trained on deterministic synthetic call-attempt dataset (seed=42); NOT real borrower data.",
+  "feature_schema_hash": "60e1e97ee7f29de9",
+  "seed": 42,
+  "train_rows": 17500,
+  "val_rows": 3750,
+  "test_rows": 3750,
+  "constant_baseline_brier": 0.23009,
+  "winner_metrics": {
+    "roc_auc": 0.7042,
+    "brier_score": 0.20333,
+    "log_loss": 0.59187,
+    "ece": 0.0169,
+    "precision_at_50": 0.6055,
+    "recall_at_50": 0.3138,
+    "positive_rate": 0.3587,
+    "calibration_bins": [
+      {
+        "mean_predicted": 0.0817,
+        "fraction_positive": 0.0152
+      },
+      {
+        "mean_predicted": 0.1565,
+        "fraction_positive": 0.1453
+      },
+      {
+        "mean_predicted": 0.2498,
+        "fraction_positive": 0.2405
+      },
+      {
+        "mean_predicted": 0.3485,
+        "fraction_positive": 0.3529
+      },
+      {
+        "mean_predicted": 0.4484,
+        "fraction_positive": 0.4707
+      },
+      {
+        "mean_predicted": 0.5425,
+        "fraction_positive": 0.5787
+      },
+      {
+        "mean_predicted": 0.6469,
+        "fraction_positive": 0.6019
+      },
+      {
+        "mean_predicted": 0.7396,
+        "fraction_positive": 0.7436
+      },
+      {
+        "mean_predicted": 0.8127,
+        "fraction_positive": 0.6667
+      }
+    ]
+  },
+  "candidates": {
+    "LogisticRegression": {
+      "roc_auc": 0.7042,
+      "brier_score": 0.20333,
+      "log_loss": 0.59187,
+      "ece": 0.0169,
+      "precision_at_50": 0.6055,
+      "recall_at_50": 0.3138,
+      "positive_rate": 0.3587,
+      "calibration_bins": [
+        {
+          "mean_predicted": 0.0817,
+          "fraction_positive": 0.0152
+        },
+        {
+          "mean_predicted": 0.1565,
+          "fraction_positive": 0.1453
+        },
+        {
+          "mean_predicted": 0.2498,
+          "fraction_positive": 0.2405
+        },
+        {
+          "mean_predicted": 0.3485,
+          "fraction_positive": 0.3529
+        },
+        {
+          "mean_predicted": 0.4484,
+          "fraction_positive": 0.4707
+        },
+        {
+          "mean_predicted": 0.5425,
+          "fraction_positive": 0.5787
+        },
+        {
+          "mean_predicted": 0.6469,
+          "fraction_positive": 0.6019
+        },
+        {
+          "mean_predicted": 0.7396,
+          "fraction_positive": 0.7436
+        },
+        {
+          "mean_predicted": 0.8127,
+          "fraction_positive": 0.6667
+        }
+      ]
+    },
+    "CalibratedHistGradientBoosting": {
+      "roc_auc": 0.6977,
+      "brier_score": 0.20475,
+      "log_loss": 0.59506,
+      "ece": 0.01679,
+      "precision_at_50": 0.6006,
+      "recall_at_50": 0.3108,
+      "positive_rate": 0.3587,
+      "calibration_bins": [
+        {
+          "mean_predicted": 0.0871,
+          "fraction_positive": 0.0
+        },
+        {
+          "mean_predicted": 0.1589,
+          "fraction_positive": 0.1216
+        },
+        {
+          "mean_predicted": 0.2536,
+          "fraction_positive": 0.228
+        },
+        {
+          "mean_predicted": 0.3505,
+          "fraction_positive": 0.3374
+        },
+        {
+          "mean_predicted": 0.4452,
+          "fraction_positive": 0.4447
+        },
+        {
+          "mean_predicted": 0.5425,
+          "fraction_positive": 0.5615
+        },
+        {
+          "mean_predicted": 0.639,
+          "fraction_positive": 0.6406
+        },
+        {
+          "mean_predicted": 0.737,
+          "fraction_positive": 0.7692
+        },
+        {
+          "mean_predicted": 0.8108,
+          "fraction_positive": 0.8
+        }
+      ]
+    }
+  },
+  "baseline_quantiles": {
+    "attempt_count": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+    ],
+    "hours_since_last_attempt": [
+      0.0,
+      0.76,
+      5.93,
+      13.29,
+      25.732,
+      154.86
+    ],
+    "prior_campaign_answer_rate": [
+      0.05,
+      0.2163,
+      0.2893,
+      0.36,
+      0.4468,
+      0.85
+    ]
+  },
+  "artifact_path": "models/answer_prob_v1.joblib",
+  "trained_at": "2026-12-19T20:47:09.222496+00:00"
+}
